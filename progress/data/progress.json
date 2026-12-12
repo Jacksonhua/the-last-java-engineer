@@ -53,7 +53,7 @@
         {
           "id": "M0-03",
           "title": "初始化 Git 与标准仓库文件",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "repo",
           "updatedAt": "2026-12-12"
@@ -61,7 +61,7 @@
         {
           "id": "M0-04",
           "title": "创建 Maven Wrapper、根聚合器与 Framework 反应堆",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "build",
           "updatedAt": "2026-12-12"

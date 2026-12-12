@@ -3,9 +3,9 @@
   "project": {
     "name": "The Last Java Engineer",
     "subtitle": "传统 Java 后端工程实践与技术档案",
-    "status": "design-baseline",
-    "statusLabel": "设计基线",
-    "summary": "Phase 0 工程底座正在建立。文档、架构契约和任务数据源已落地，Maven 工程尚未开始。",
+    "status": "foundation-ready",
+    "statusLabel": "工程底座完成",
+    "summary": "Phase 0 工程底座已完成，构建、验证、本地安装和外部 BOM 消费均已通过；下一步是第一条垂直切片。",
     "updatedAt": "2026-12-12",
     "baseline": [
       {
@@ -85,7 +85,7 @@
         {
           "id": "M0-07",
           "title": "接入真实 Java 8 CI 构建",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "quality",
           "updatedAt": "2026-12-12"
@@ -93,7 +93,7 @@
         {
           "id": "M0-08",
           "title": "执行 Phase 0 完整验收并记录证据",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "quality",
           "updatedAt": "2026-12-12"

@@ -1,7 +1,8 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$mvnw = Join-Path $root "mvnw.cmd"
+$mvnwName = if ($env:OS -eq "Windows_NT") { "mvnw.cmd" } else { "mvnw" }
+$mvnw = Join-Path $root $mvnwName
 $consumerPom = Join-Path $root "scripts/fixtures/consumer-smoke/pom.xml"
 
 & $mvnw -q -N install

@@ -1,11 +1,13 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
+$mvnwName = if ($env:OS -eq "Windows_NT") { "mvnw.cmd" } else { "mvnw" }
+$mvnw = Join-Path $root $mvnwName
 $targetDirectory = Join-Path $root "target/model-verification"
 $effectivePom = Join-Path $targetDirectory "parent-effective-pom.xml"
 New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
 
-& (Join-Path $root "mvnw.cmd") -q `
+& $mvnw -q `
     -f (Join-Path $root "framework/java-legacy-parent/pom.xml") `
     help:effective-pom "-Doutput=$effectivePom"
 

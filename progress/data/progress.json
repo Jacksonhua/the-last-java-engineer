@@ -110,10 +110,10 @@
         {
           "id": "M1-01",
           "title": "实现 common-exception 的 ErrorCode 与 ApiException",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "framework",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-13"
         },
         {
           "id": "M1-02",

@@ -605,6 +605,8 @@ git commit -m "feat: add minimal spring boot sample"
 **Files:**
 - Create: `.github/workflows/ci.yml`
 - Create: `scripts/verify-phase0.ps1`
+- Modify: `scripts/verify-maven-model.ps1`
+- Modify: `scripts/verify-consumer.ps1`
 - Modify: `README.md`
 - Modify: `progress/data/progress.json`
 
@@ -621,7 +623,23 @@ Create `scripts/verify-phase0.ps1`:
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$mvnw = Join-Path $root "mvnw.cmd"
+$mvnwName = if ($env:OS -eq "Windows_NT") { "mvnw.cmd" } else { "mvnw" }
+$mvnw = Join-Path $root $mvnwName
+
+$javac = Get-Command javac -ErrorAction SilentlyContinue
+if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME "bin/javac.exe"))) {
+    $localJdk8 = "C:\Program Files\Java\jdk-1.8"
+    if (Test-Path (Join-Path $localJdk8 "bin/javac.exe")) {
+        $env:JAVA_HOME = $localJdk8
+    } elseif (-not $javac) {
+        throw "A Java 8 JDK is required; set JAVA_HOME before running Phase 0 acceptance"
+    }
+}
+
+& (Join-Path $root "scripts/verify-maven-model.ps1")
+if ($LASTEXITCODE -ne 0) {
+    throw "Maven model verification failed"
+}
 
 & $mvnw -B clean verify
 if ($LASTEXITCODE -ne 0) {
@@ -640,6 +658,8 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Output "Phase 0 acceptance passed"
 ```
+
+Also update `scripts/verify-maven-model.ps1` and `scripts/verify-consumer.ps1` so they choose `mvnw.cmd` on Windows and `mvnw` on other operating systems.
 
 - [ ] **Step 2: Add GitHub Actions**
 
@@ -662,6 +682,8 @@ jobs:
           distribution: temurin
           java-version: "8"
           cache: maven
+      - name: Verify Maven model
+        run: pwsh -File ./scripts/verify-maven-model.ps1
       - name: Verify
         run: ./mvnw -B clean verify
       - name: Install
@@ -678,6 +700,7 @@ Add to `README.md`:
 ## 构建
 
 ```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-1.8'
 .\mvnw.cmd -version
 .\mvnw.cmd clean verify
 .\mvnw.cmd install
@@ -690,6 +713,7 @@ Phase 0 只在本地验证构建和安装，不发布 Maven Central。
 - [ ] **Step 4: Update progress JSON truthfully**
 
 Set `M0-03` through `M0-08` to `status: "done"`. Keep M1 and later milestones as `todo`.
+Update the project status to `foundation-ready`, the status label to `工程底座完成`, and replace the summary with an accurate statement that Phase 0 is complete and the next step is the first vertical slice.
 
 - [ ] **Step 5: Run final acceptance**
 

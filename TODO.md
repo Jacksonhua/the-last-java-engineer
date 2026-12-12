@@ -5,7 +5,7 @@
 ## 当前状态
 
 - 分支：`phase-0-foundation`
-- 当前提交：`caa8239 fix: resolve local java environment portability`
+- 当前提交：CI 提交 `ci: use checkout v7 for sha256 repository`
 - Task 1-4：已完成独立审查。
 - M0 的 8 项任务已完成；最终全分支审查尚待执行。
 - `JAVA_HOME` 已在机器环境变量中设置为 `C:\Program Files\Java\jdk-1.8`，但当前 Codex 工具进程可能未继承，需要由验证脚本从 Machine 级环境读取。
@@ -32,9 +32,9 @@
 
 每个 Task 完成、测试、主 Agent 审查和推送后停止，等待人工批准。
 
-## 仍待外部处理
+## 外部收口状态
 
-- [ ] 配置 Git remote `origin`；当前仓库没有远程地址。
+- [x] 配置 Git remote `origin`：`Jacksonhua/the-last-java-engineer.git`。
 - [ ] 推送后实际运行 GitHub Actions，确认 Temurin Java 8。
-- [ ] 验证 SHA-256 仓库 PR 分支 checkout 修复：等待推送后的 GitHub Actions 托管运行确认。
+- [ ] 验证 `actions/checkout@v7` 对 SHA-256 仓库的兼容修复：等待推送后的 GitHub Actions 托管运行确认。
 - [ ] 决定后台进度服务器是否保留。当前地址：`http://127.0.0.1:4173/progress/`，PID `20520`。

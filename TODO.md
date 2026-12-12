@@ -36,5 +36,5 @@
 
 - [ ] 配置 Git remote `origin`；当前仓库没有远程地址。
 - [ ] 推送后实际运行 GitHub Actions，确认 Temurin Java 8。
-- [ ] 验证 SHA-256 仓库 PR checkout 变通方案：等待推送后的 GitHub Actions 托管运行确认。
+- [ ] 验证 SHA-256 仓库 PR 分支 checkout 修复：等待推送后的 GitHub Actions 托管运行确认。
 - [ ] 决定后台进度服务器是否保留。当前地址：`http://127.0.0.1:4173/progress/`，PID `20520`。

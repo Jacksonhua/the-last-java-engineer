@@ -38,10 +38,15 @@ Phase 0 只在本地验证构建和安装，不发布 Maven Central。
 
 ## 设计基线
 
+- [文档导航](docs/README.md)
 - [项目定义](docs/PROJECT.md)
 - [总体架构](docs/ARCHITECTURE.md)
 - [技术栈](docs/TECH-STACK.md)
 - [模块规划](docs/MODULE-PLAN.md)
+- [公开契约](docs/CONTRACTS.md)
+- [兼容性策略](docs/COMPATIBILITY.md)
+- [发布与支持](docs/RELEASE-SUPPORT.md)
+- [使用方接入](docs/ADOPTION.md)
 - [路线图](docs/ROADMAP.md)
 - [AI Coding 工作流](docs/AI-WORKFLOW.md)
 - [贡献指南](CONTRIBUTING.md)

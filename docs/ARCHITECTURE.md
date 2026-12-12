@@ -2,18 +2,28 @@
 
 ## 仓库边界
 
+以下为目标仓库结构。`production-lab/`、`knowledge/` 和 `handbook/` 会在对应里程碑产生真实内容时创建，当前不应为了目录完整提前建立空壳。
+
 ```text
 the-last-java-engineer/
 |-- README.md
 |-- CONTEXT.md
 |-- CONTRIBUTING.md
+|-- TODO.md
+|-- pom.xml
 |-- docs/
+|   |-- README.md
 |   |-- PROJECT.md
 |   |-- ARCHITECTURE.md
 |   |-- TECH-STACK.md
 |   |-- MODULE-PLAN.md
+|   |-- CONTRACTS.md
+|   |-- COMPATIBILITY.md
+|   |-- RELEASE-SUPPORT.md
+|   |-- ADOPTION.md
 |   |-- ROADMAP.md
 |   |-- AI-WORKFLOW.md
+|   |-- plans/
 |   `-- adr/
 |-- framework/
 |   |-- pom.xml
@@ -22,9 +32,9 @@ the-last-java-engineer/
 |   |-- java-legacy-common/
 |   |-- java-legacy-starters/
 |   `-- java-legacy-samples/
-|-- production-lab/
-|-- knowledge/
-|-- handbook/
+|-- production-lab/          # M4
+|-- knowledge/               # M5
+|-- handbook/                # M6
 `-- progress/
 ```
 
@@ -133,6 +143,8 @@ Exception
 - MVC 行为使用 MockMvc 或真实 HTTP 测试验证。
 - `sample-web` 必须通过外部使用方式验证 BOM 和 Starter。
 - CI 必须在真实 Java 8 环境运行，而不是只设置 `source/target=1.8`。
+
+公开 API、响应字段、配置键和自动配置行为以 [公开契约](CONTRACTS.md) 为语义入口。版本和运行时边界以[兼容性策略](COMPATIBILITY.md)为准；仓库结构图中的规划目录不代表当前已实现内容。
 
 ## 相关 ADR
 

@@ -1,0 +1,26 @@
+# Maven
+target/
+**/target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local environment and logs
+*.log
+progress/server.out.log
+progress/server.err.log
+
+# Dashboard verification artifacts
+.edge-headless-*/
+.edge-layout-audit*/
+progress/dom-audit*.html
+progress/dom-audit*.err.log
+progress-desktop*.png
+progress-mobile*.png
+progress-dashboard-*.png

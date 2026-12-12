@@ -1,18 +1,26 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$mvnwName = if ($env:OS -eq "Windows_NT") { "mvnw.cmd" } else { "mvnw" }
+$isWindowsPlatform = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
+$mvnwName = if ($isWindowsPlatform) { "mvnw.cmd" } else { "mvnw" }
 $mvnw = Join-Path $root $mvnwName
 
 $javac = Get-Command javac -ErrorAction SilentlyContinue
-if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME "bin/javac.exe"))) {
-    $localJdk8 = "C:\Program Files\Java\jdk-1.8"
-    if (Test-Path (Join-Path $localJdk8 "bin/javac.exe")) {
-        $env:JAVA_HOME = $localJdk8
-    } elseif (-not $javac) {
-        throw "A Java 8 JDK is required; set JAVA_HOME before running Phase 0 acceptance"
-    }
+$javacName = if ($isWindowsPlatform) { Join-Path "bin" "javac.exe" } else { Join-Path "bin" "javac" }
+$javacHome = if ($javac) { Split-Path -Parent (Split-Path -Parent $javac.Source) } else { $null }
+$fallbackJdkHome = if ($isWindowsPlatform) { "C:\Program Files\Java\jdk-1.8" } else { $null }
+$jdkCandidates = @(
+    $env:JAVA_HOME,
+    [System.Environment]::GetEnvironmentVariable("JAVA_HOME", "Machine"),
+    $javacHome,
+    $fallbackJdkHome
+)
+
+$jdkHome = $jdkCandidates | Where-Object { $_ -and (Test-Path (Join-Path $_ $javacName)) } | Select-Object -First 1
+if (-not $jdkHome) {
+    throw "A Java 8 JDK is required; set JAVA_HOME before running Phase 0 acceptance"
 }
+$env:JAVA_HOME = $jdkHome
 
 & (Join-Path $root "scripts/verify-maven-model.ps1")
 if ($LASTEXITCODE -ne 0) {

@@ -14,8 +14,8 @@
 ## M0 收口步骤
 
 - [ ] 完成 Task 4 独立审查。
-- [ ] 修复跨平台检测：不要只依赖 `$env:OS`，改用运行时平台判断。
-- [ ] 修复 `JAVA_HOME` 回退：依次检查 Process、Machine 和已知 JDK 8 路径。
+- [x] 修复跨平台检测：不要只依赖 `$env:OS`，改用运行时平台判断。
+- [x] 修复 `JAVA_HOME` 回退：依次检查 Process、Machine、已有 `javac` 和已知 JDK 8 路径。
 - [ ] 重新运行 `scripts/verify-phase0.ps1`。
 - [ ] 重新运行 390px 和 1440px 进度面板审计。
 - [ ] 对整个 M0 分支执行最终独立审查。

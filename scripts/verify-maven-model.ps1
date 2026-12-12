@@ -1,7 +1,8 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$mvnwName = if ($env:OS -eq "Windows_NT") { "mvnw.cmd" } else { "mvnw" }
+$isWindowsPlatform = [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT
+$mvnwName = if ($isWindowsPlatform) { "mvnw.cmd" } else { "mvnw" }
 $mvnw = Join-Path $root $mvnwName
 $targetDirectory = Join-Path $root "target/model-verification"
 $effectivePom = Join-Path $targetDirectory "parent-effective-pom.xml"

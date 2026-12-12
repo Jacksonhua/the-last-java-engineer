@@ -5,21 +5,20 @@
 ## 当前状态
 
 - 分支：`phase-0-foundation`
-- 当前提交：`6fee562 ci: verify phase 0 foundation`
-- Task 1-3：已完成独立审查。
-- Task 4：已完成实现，正在独立审查。
-- M0 的 8 项任务已在进度 JSON 中标记完成；Task 4 审查通过后才视为正式完成。
+- 当前提交：`caa8239 fix: resolve local java environment portability`
+- Task 1-4：已完成独立审查。
+- M0 的 8 项任务已完成；最终全分支审查尚待执行。
 - `JAVA_HOME` 已在机器环境变量中设置为 `C:\Program Files\Java\jdk-1.8`，但当前 Codex 工具进程可能未继承，需要由验证脚本从 Machine 级环境读取。
 
 ## M0 收口步骤
 
-- [ ] 完成 Task 4 独立审查。
+- [x] 完成 Task 4 独立审查。
 - [x] 修复跨平台检测：不要只依赖 `$env:OS`，改用运行时平台判断。
 - [x] 修复 `JAVA_HOME` 回退：依次检查 Process、Machine、已有 `javac` 和已知 JDK 8 路径。
-- [ ] 重新运行 `scripts/verify-phase0.ps1`。
-- [ ] 重新运行 390px 和 1440px 进度面板审计。
+- [x] 重新运行 `scripts/verify-phase0.ps1`。
+- [x] 重新运行 390px 和 1440px 进度面板审计。
 - [ ] 对整个 M0 分支执行最终独立审查。
-- [ ] 提交当前治理文档和本 TODO。
+- [x] 提交当前治理文档和本 TODO。
 - [ ] 人工选择 M0 的最终整合方式：本地合并、推送 PR、保留分支或丢弃。
 
 ## M1 拆分顺序

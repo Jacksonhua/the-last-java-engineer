@@ -61,9 +61,20 @@ M0 工程底座
 - 已合并的远程 Feature 分支默认保留，不得在未获批时删除。
 - 如果任务范围发生变化，先停止并向人工说明，不能自行扩大任务。
 
+### Phase 1 自动执行例外
+
+Phase 1 的垂直切片任务范围明确、风险较低，按以下例外执行：
+
+- 仍然保持一个 Task 一个 Feature 分支和一个 Pull Request。
+- 子 Agent 完成实现、测试和自检后，主 Agent 必须执行独立技术审查。
+- 审查没有 Critical/Important 问题，且托管 Java 8 CI 通过后，主 Agent 可以直接 Squash merge 并开始下一个 Phase 1 Task，无需逐项人工批准。
+- 每次合并后同步本地 `main`，再创建下一个 Task 分支。
+- Phase 1 全部完成后必须停止；进入 Phase 2 前恢复人工最终批准门禁。
+- 出现阻塞、范围歧义、Critical/Important 问题、公开契约破坏或需要扩大任务范围时，立即停止并交人工决定。
+
 ## 当前例外
 
-`phase-0-foundation` 是在本流程确定前创建的历史集成分支。人工已明确批准：先在该分支完成 M0，并将它作为一次性 Milestone 例外整体验收。该分支不得用于 M1 或后续里程碑；从 M1 开始，每个 Task 必须使用独立 Feature 分支和 Pull Request。
+`phase-0-foundation` 是在本流程确定前创建的历史集成分支。人工已明确批准：先在该分支完成 M0，并将它作为一次性 Milestone 例外整体验收。该分支不得用于 M1 或后续里程碑；从 M1 开始，每个 Task 必须使用独立 Feature 分支和 Pull Request。Phase 1 使用上述自动执行例外，Phase 1 完成后恢复逐 Task 人工批准。
 
 ## 修改边界
 

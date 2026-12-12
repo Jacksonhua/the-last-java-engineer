@@ -2,6 +2,8 @@
 
 路线图描述长期交付顺序；实时任务状态只记录在 [progress/data/progress.json](../progress/data/progress.json)。本文档不维护完成百分比，避免状态不一致。
 
+里程碑是任务集合，不是功能分支单位。每个 Task 必须使用独立 Feature 分支和 Pull Request，完成并推送后停止，等待人工批准再进入下一 Task。
+
 ## 里程碑总览
 
 | 里程碑 | 阶段 | 目标 | 退出标准 |

@@ -4,7 +4,6 @@
 
 ## M1 垂直切片
 
-- [ ] `feat/phase1-common-web`：实现 `ApiResponse<T>`、`@SkipApiResponse`。
 - [ ] `feat/phase1-starter-web`：实现统一响应 Advice、异常转换、TraceId 和 Response Mode。
 - [ ] `test/phase1-response-contract`：覆盖 STANDARD、FIXED_200、OFF、排除规则和外部消费。
 

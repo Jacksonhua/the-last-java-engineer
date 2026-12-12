@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "The Last Java Engineer",
+    "subtitle": "传统 Java 后端工程实践与技术档案",
+    "status": "foundation-ready",
+    "statusLabel": "工程底座完成",
+    "summary": "Phase 0 工程底座已完成，构建、验证、本地安装和外部 BOM 消费均已通过；下一步是第一条垂直切片。",
+    "updatedAt": "2026-12-12",
+    "baseline": [
+      {
+        "label": "Java",
+        "value": "8"
+      },
+      {
+        "label": "Spring Boot",
+        "value": "2.7.18"
+      },
+      {
+        "label": "Maven",
+        "value": "3.8+"
+      },
+      {
+        "label": "License",
+        "value": "Apache-2.0"
+      }
+    ]
+  },
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "工程底座",
+      "stage": "Phase 0",
+      "summary": "建立可编译、可测试、可本地安装、可协作的工程骨架。",
+      "exitCriteria": "干净环境通过 Maven 构建与本地安装，最小 Sample 可启动。",
+      "tasks": [
+        {
+          "id": "M0-01",
+          "title": "建立设计基线文档",
+          "status": "done",
+          "priority": "P0",
+          "type": "docs",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-02",
+          "title": "建立进度面板与 JSON 数据源",
+          "status": "done",
+          "priority": "P0",
+          "type": "tooling",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-03",
+          "title": "初始化 Git 与标准仓库文件",
+          "status": "done",
+          "priority": "P0",
+          "type": "repo",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-04",
+          "title": "创建 Maven Wrapper、根聚合器与 Framework 反应堆",
+          "status": "done",
+          "priority": "P0",
+          "type": "build",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-05",
+          "title": "实现 Dependencies BOM 与 Parent 继承关系",
+          "status": "done",
+          "priority": "P0",
+          "type": "build",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-06",
+          "title": "创建最小 sample-web 并验证启动",
+          "status": "done",
+          "priority": "P0",
+          "type": "framework",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-07",
+          "title": "接入真实 Java 8 CI 构建",
+          "status": "done",
+          "priority": "P0",
+          "type": "quality",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M0-08",
+          "title": "执行 Phase 0 完整验收并记录证据",
+          "status": "done",
+          "priority": "P0",
+          "type": "quality",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "第一条垂直切片",
+      "stage": "Phase 1",
+      "summary": "打通 ErrorCode、ApiResponse、异常转换、TraceId 和自动配置。",
+      "exitCriteria": "sample-web 仅通过 BOM 与 starter-web 获得完整响应能力。",
+      "tasks": [
+        {
+          "id": "M1-01",
+          "title": "实现 common-exception 的 ErrorCode 与 ApiException",
+          "status": "todo",
+          "priority": "P0",
+          "type": "framework",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M1-02",
+          "title": "实现 common-web 的 ApiResponse 与 SkipApiResponse",
+          "status": "todo",
+          "priority": "P0",
+          "type": "framework",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M1-03",
+          "title": "实现 STANDARD 模式统一响应与排除规则",
+          "status": "todo",
+          "priority": "P0",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M1-04",
+          "title": "实现 ErrorCodeResolver、异常转换与安全兜底",
+          "status": "todo",
+          "priority": "P0",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M1-05",
+          "title": "实现可信 TraceId、MDC 与清理策略",
+          "status": "todo",
+          "priority": "P0",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M1-06",
+          "title": "以 BOM 加 Starter 方式集成 sample-web",
+          "status": "todo",
+          "priority": "P0",
+          "type": "integration",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M1-07",
+          "title": "覆盖 STANDARD、FIXED_200、OFF 与原始响应测试矩阵",
+          "status": "todo",
+          "priority": "P0",
+          "type": "quality",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Starter 扩展",
+      "stage": "Phase 2",
+      "summary": "按真实使用场景逐个扩展 Starter，不按模块数量堆叠能力。",
+      "exitCriteria": "新增 Starter 均具备自动配置、测试、文档和独立示例。",
+      "tasks": [
+        {
+          "id": "M2-01",
+          "title": "交付 Validation 垂直切片",
+          "status": "todo",
+          "priority": "P1",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M2-02",
+          "title": "交付 JSON 配置垂直切片",
+          "status": "todo",
+          "priority": "P1",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M2-03",
+          "title": "交付加密与脱敏垂直切片",
+          "status": "todo",
+          "priority": "P1",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M2-04",
+          "title": "交付 ID 生成与 Worker 分配垂直切片",
+          "status": "todo",
+          "priority": "P1",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M2-05",
+          "title": "交付 Redis 与分布式锁垂直切片",
+          "status": "todo",
+          "priority": "P1",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M2-06",
+          "title": "交付 MyBatis 与审计日志垂直切片",
+          "status": "todo",
+          "priority": "P1",
+          "type": "starter",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M2-07",
+          "title": "评估 MQ 与 Security Starter 的真实需求",
+          "status": "todo",
+          "priority": "P2",
+          "type": "research",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "项目脚手架",
+      "stage": "Phase 3",
+      "summary": "提供与 BOM、Starter 共用版本和规范的完整项目模板。",
+      "exitCriteria": "用户可克隆、重命名、启动并进入业务开发。",
+      "tasks": [
+        {
+          "id": "M3-01",
+          "title": "建立 sample-complete 完整示例",
+          "status": "todo",
+          "priority": "P1",
+          "type": "integration",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M3-02",
+          "title": "提供项目模板变量与重命名脚本",
+          "status": "todo",
+          "priority": "P1",
+          "type": "tooling",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M3-03",
+          "title": "验证外部项目仅通过 BOM 使用组件",
+          "status": "todo",
+          "priority": "P0",
+          "type": "integration",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M3-04",
+          "title": "补齐脚手架启动、配置和升级文档",
+          "status": "todo",
+          "priority": "P1",
+          "type": "docs",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Production Lab",
+      "stage": "Phase 4",
+      "summary": "建设 10 个安全、可复现、可定位、可清理的生产故障实验。",
+      "exitCriteria": "每个案例具备统一结构、证据、根因、修复和预防措施。",
+      "tasks": [
+        {
+          "id": "M4-01",
+          "title": "建立 Production Lab 案例模板与安全边界",
+          "status": "todo",
+          "priority": "P0",
+          "type": "docs",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M4-02",
+          "title": "交付 JVM 与并发首批故障实验",
+          "status": "todo",
+          "priority": "P1",
+          "type": "lab",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M4-03",
+          "title": "交付 MySQL 与 Redis 首批故障实验",
+          "status": "todo",
+          "priority": "P1",
+          "type": "lab",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M4-04",
+          "title": "交付 Spring 事务失效案例与统一证据包",
+          "status": "todo",
+          "priority": "P1",
+          "type": "lab",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Knowledge Archive",
+      "stage": "Phase 5",
+      "summary": "以事实、源码和实验建设传统 Java 核心知识档案。",
+      "exitCriteria": "首批核心知识域具备统一结构、可运行实验和可靠参考来源。",
+      "tasks": [
+        {
+          "id": "M5-01",
+          "title": "建立知识树、文章模板与证据分级",
+          "status": "todo",
+          "priority": "P0",
+          "type": "docs",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M5-02",
+          "title": "完成 Java 与集合首批知识档案",
+          "status": "todo",
+          "priority": "P1",
+          "type": "knowledge",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M5-03",
+          "title": "完成 JVM、GC 与类加载首批知识档案",
+          "status": "todo",
+          "priority": "P1",
+          "type": "knowledge",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M5-04",
+          "title": "完成并发、Spring、MySQL 与 Redis 首批知识档案",
+          "status": "todo",
+          "priority": "P1",
+          "type": "knowledge",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "name": "Engineering Handbook",
+      "stage": "Phase 6",
+      "summary": "沉淀稳定的架构、编码、测试、安全、数据和协作规范。",
+      "exitCriteria": "工程规范可被真实 Review 和 AI Coding 流程引用。",
+      "tasks": [
+        {
+          "id": "M6-01",
+          "title": "建立架构、Java 与 Maven 规范",
+          "status": "todo",
+          "priority": "P1",
+          "type": "handbook",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M6-02",
+          "title": "建立测试、日志、异常与安全规范",
+          "status": "todo",
+          "priority": "P1",
+          "type": "handbook",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M6-03",
+          "title": "建立数据库、性能与容量评审规范",
+          "status": "todo",
+          "priority": "P1",
+          "type": "handbook",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M6-04",
+          "title": "建立 Code Review 与 AI 协作验收规范",
+          "status": "todo",
+          "priority": "P1",
+          "type": "handbook",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "id": "M7",
+      "name": "文档站与开源运营",
+      "stage": "Phase 7",
+      "summary": "让项目具备持续发布、检索、贡献和维护的公共形态。",
+      "exitCriteria": "文档站、版本发布和贡献流程可以长期运行。",
+      "tasks": [
+        {
+          "id": "M7-01",
+          "title": "建设可检索的文档站",
+          "status": "todo",
+          "priority": "P2",
+          "type": "docs",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M7-02",
+          "title": "完成 Maven Central 签名与发布流水线",
+          "status": "todo",
+          "priority": "P1",
+          "type": "release",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M7-03",
+          "title": "建立版本记录、Issue 与 PR 模板",
+          "status": "todo",
+          "priority": "P2",
+          "type": "community",
+          "updatedAt": "2026-12-12"
+        },
+        {
+          "id": "M7-04",
+          "title": "建立系列内容发布与长期维护节奏",
+          "status": "todo",
+          "priority": "P2",
+          "type": "content",
+          "updatedAt": "2026-12-12"
+        }
+      ]
+    }
+  ]
+}

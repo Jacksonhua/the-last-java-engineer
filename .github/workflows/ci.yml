@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  java8-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+      - name: Verify Maven model
+        run: pwsh -File ./scripts/verify-maven-model.ps1
+      - name: Verify
+        run: ./mvnw -B clean verify
+      - name: Install
+        run: ./mvnw -B install
+      - name: Verify external BOM consumer
+        run: pwsh -File ./scripts/verify-consumer.ps1

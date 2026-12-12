@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#17252d">
+    <title>The Last Java Engineer - 项目进度</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#task-workbench">跳到任务台账</a>
+
+    <div class="page-grid" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="project-masthead">
+        <div class="masthead-inner">
+          <div class="masthead-copy">
+            <p class="eyebrow">Engineering delivery ledger / <span id="project-status">加载中</span></p>
+            <h1 id="project-name">The Last Java Engineer</h1>
+            <p class="project-summary" id="project-summary">正在读取任务数据。</p>
+          </div>
+
+          <div class="baseline-block" aria-label="技术基线">
+            <div class="baseline-heading">
+              <span class="serial-mark">TJE / PROGRESS</span>
+              <span id="data-stamp">DATA --</span>
+            </div>
+            <dl class="baseline-list" id="baseline-list"></dl>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="status-band" aria-labelledby="status-heading">
+          <div class="section-kicker">
+            <p class="eyebrow">Execution signal</p>
+            <h2 id="status-heading">当前施工状态</h2>
+          </div>
+
+          <div class="status-metrics">
+            <article class="metric metric-primary">
+              <span class="metric-label">整体进度</span>
+              <strong class="metric-value" id="overall-progress">0%</strong>
+              <div class="progress-track" aria-hidden="true">
+                <span id="overall-progress-bar"></span>
+              </div>
+            </article>
+
+            <article class="metric">
+              <span class="metric-label">已完成</span>
+              <strong class="metric-value" id="done-count">0</strong>
+              <span class="metric-note">项任务</span>
+            </article>
+
+            <article class="metric">
+              <span class="metric-label">进行中</span>
+              <strong class="metric-value" id="active-count">0</strong>
+              <span class="metric-note">项任务</span>
+            </article>
+
+            <article class="metric">
+              <span class="metric-label">阻塞</span>
+              <strong class="metric-value metric-alert" id="blocked-count">0</strong>
+              <span class="metric-note">项任务</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="workbench" id="task-workbench" aria-labelledby="task-heading">
+          <aside class="milestone-panel" aria-labelledby="milestone-heading">
+            <div class="panel-heading">
+              <p class="eyebrow">Milestone rail</p>
+              <h2 id="milestone-heading">里程碑</h2>
+            </div>
+            <div class="milestone-rail" id="milestone-rail"></div>
+          </aside>
+
+          <section class="task-panel" aria-labelledby="task-heading">
+            <div class="task-panel-heading">
+              <div>
+                <p class="eyebrow">Task register</p>
+                <h2 id="task-heading">任务台账</h2>
+              </div>
+              <div class="next-task">
+                <span>下一任务</span>
+                <strong id="next-task-title">正在计算</strong>
+                <small id="next-task-meta">--</small>
+              </div>
+            </div>
+
+            <div class="filter-bar" aria-label="任务筛选">
+              <label class="filter-field filter-search">
+                <span>搜索</span>
+                <input id="task-search" type="search" placeholder="任务编号或标题" autocomplete="off">
+              </label>
+
+              <label class="filter-field">
+                <span>状态</span>
+                <select id="status-filter">
+                  <option value="all">全部状态</option>
+                  <option value="todo">待开始</option>
+                  <option value="in_progress">进行中</option>
+                  <option value="blocked">阻塞</option>
+                  <option value="done">已完成</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>里程碑</span>
+                <select id="milestone-filter">
+                  <option value="all">全部里程碑</option>
+                </select>
+              </label>
+
+              <label class="filter-field">
+                <span>优先级</span>
+                <select id="priority-filter">
+                  <option value="all">全部优先级</option>
+                  <option value="P0">P0</option>
+                  <option value="P1">P1</option>
+                  <option value="P2">P2</option>
+                </select>
+              </label>
+
+              <button class="clear-button" id="clear-filters" type="button">清除筛选</button>
+            </div>
+
+            <div class="task-table-wrap">
+              <table class="task-table">
+                <thead>
+                  <tr>
+                    <th scope="col">任务</th>
+                    <th scope="col">里程碑</th>
+                    <th scope="col">状态</th>
+                    <th scope="col">优先级</th>
+                    <th scope="col">类型</th>
+                    <th scope="col">更新</th>
+                  </tr>
+                </thead>
+                <tbody id="task-body"></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state" id="empty-state" hidden>
+              <strong>当前筛选下没有任务</strong>
+              <span>调整筛选条件，或清除筛选查看全部任务。</span>
+            </div>
+
+            <footer class="table-footer">
+              <span id="visible-count">显示 0 / 0 项任务</span>
+              <a href="./data/progress.json">查看 JSON 数据源</a>
+            </footer>
+          </section>
+        </section>
+
+        <section class="data-note" aria-labelledby="data-note-heading">
+          <div>
+            <p class="eyebrow">Single source of truth</p>
+            <h2 id="data-note-heading">状态只维护一次</h2>
+          </div>
+          <p>里程碑和任务来自 <code>progress/data/progress.json</code>。页面自动计算进度，不在 HTML 或 Markdown 中保存完成百分比。</p>
+          <p class="status-legend" aria-label="状态说明">
+            <span data-status="todo">待开始</span>
+            <span data-status="in_progress">进行中</span>
+            <span data-status="blocked">阻塞</span>
+            <span data-status="done">已完成</span>
+          </p>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>The Last Java Engineer</span>
+        <span>Java 8 / Spring Boot 2.7.18 / Apache-2.0</span>
+      </footer>
+    </div>
+
+    <div class="load-error" id="load-error" role="alert" hidden>
+      <strong>进度数据读取失败</strong>
+      <p id="load-error-message">请通过本地 HTTP 服务器打开此页面。</p>
+    </div>
+  </body>
+</html>

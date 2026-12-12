@@ -69,7 +69,7 @@
         {
           "id": "M0-05",
           "title": "实现 Dependencies BOM 与 Parent 继承关系",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "build",
           "updatedAt": "2026-12-12"

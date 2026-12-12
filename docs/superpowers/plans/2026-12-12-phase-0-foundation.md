@@ -574,12 +574,12 @@ if ($LASTEXITCODE -ne 0) {
     throw "BOM install failed"
 }
 
-& $mvnw -q -f $consumerPom validate
+& $mvnw -q -f $consumerPom dependency:resolve
 if ($LASTEXITCODE -ne 0) {
-    throw "External BOM consumer validation failed"
+    throw "External BOM consumer dependency resolution failed"
 }
 
-Write-Output "External BOM consumer verification passed"
+Write-Output "External BOM consumer dependency resolution passed"
 ```
 
 - [ ] **Step 6: Verify build, install, test, and consumer**
@@ -591,7 +591,7 @@ Run:
 .\scripts\verify-consumer.ps1
 ```
 
-Expected: the reactor succeeds, the HTTP integration test passes, and the consumer prints `External BOM consumer verification passed`.
+Expected: the reactor succeeds, the HTTP integration test passes, and the consumer prints `External BOM consumer dependency resolution passed`.
 
 - [ ] **Step 7: Commit**
 

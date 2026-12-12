@@ -6,7 +6,7 @@ The Last Java Engineer 是一个以 Java 8 和 Spring Boot 2.7.18 为固定历�
 
 ## 当前状态
 
-项目处于设计基线阶段。Maven 工程和 Java 代码尚未开始实现，当前完成的是项目定位、模块边界、首条垂直切片契约和里程碑规划。
+项目已完成 Phase 0 工程底座：Maven 反应堆、Wrapper、BOM、Parent 和最小 sample-web 均可通过 Java 8 构建、验证与本地安装。下一步是第一条垂直切片。
 
 | 项目 | 基线 |
 | --- | --- |
@@ -16,6 +16,18 @@ The Last Java Engineer 是一个以 Java 8 和 Spring Boot 2.7.18 为固定历�
 | Maven groupId | `io.github.jacksonhua` |
 | Java 根包 | `io.github.jacksonhua.lastjava` |
 | 许可证 | Apache License 2.0 |
+
+## 构建
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-1.8'
+.\mvnw.cmd -version
+.\mvnw.cmd clean verify
+.\mvnw.cmd install
+.\scripts\verify-phase0.ps1
+```
+
+Phase 0 只在本地验证构建和安装，不发布 Maven Central。
 
 ## 四个子项目
 

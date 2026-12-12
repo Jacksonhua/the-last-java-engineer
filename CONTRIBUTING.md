@@ -10,11 +10,41 @@
 ## 开发流程
 
 1. 从当前里程碑领取一个范围明确的任务。
-2. 先建立失败测试或明确的验证方式。
-3. 实现最小可工作切片。
-4. 运行真实 Java 8 构建。
-5. 更新文档与任务状态。
-6. 提交 Pull Request 并说明决策、测试和风险。
+2. 从最新 `origin/main` 创建独立 Feature 分支，例如 `feat/phase0-sample-web`。
+3. 先建立失败测试或明确的验证方式。
+4. 实现最小可工作切片。
+5. 运行真实 Java 8 构建。
+6. 更新文档与任务状态。
+7. 完成主 Agent 技术审查后推送 Feature 分支。
+8. 提交 Pull Request 并说明决策、测试和风险。
+9. 停止执行，等待人工批准，不开始下一个任务。
+
+远程仓库：
+
+```text
+origin = https://github.com/Jacksonhua/the-last-java-engineer.git
+```
+
+分支命令：
+
+```powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git switch -c feat/<task-slug>
+git push -u origin feat/<task-slug>
+```
+
+一个 Task 对应一个 Feature 分支和一个 Pull Request。一个 Milestone 由多个 Task 分支组成，不使用 Milestone 级长效功能分支。
+
+## 人工审批门禁
+
+- 子 Agent 不批准自己的实现。
+- 主 Agent 先完成技术审查并汇报证据。
+- 人工最终批准前，不合并 `main`，也不开始下一个 Task。
+- 任务完成后必须停下来等待人工干预，不能连续自动执行任务。
+- Feature 分支全部推送；合并后的远程分支默认保留。
+- 未经人工明确批准，不拆分、扩大、合并或重写已有任务范围。
 
 ## 提交要求
 
@@ -39,6 +69,7 @@
 ## Pull Request 检查
 
 - 目标里程碑和任务编号清晰。
+- PR 只包含一个 Task，不混入后续任务。
 - 变更范围与任务一致。
 - 测试命令和结果可复核。
 - 破坏性变化、迁移影响和回滚方式已说明。

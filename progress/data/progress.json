@@ -3,9 +3,9 @@
   "project": {
     "name": "The Last Java Engineer",
     "subtitle": "传统 Java 后端工程实践与技术档案",
-    "status": "design-baseline",
-    "statusLabel": "设计基线",
-    "summary": "Phase 0 工程底座正在建立。文档、架构契约和任务数据源已落地，Maven 工程尚未开始。",
+    "status": "foundation-ready",
+    "statusLabel": "工程底座完成",
+    "summary": "Phase 0 工程底座已完成，构建、验证、本地安装和外部 BOM 消费均已通过；下一步是第一条垂直切片。",
     "updatedAt": "2026-12-12",
     "baseline": [
       {
@@ -53,7 +53,7 @@
         {
           "id": "M0-03",
           "title": "初始化 Git 与标准仓库文件",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "repo",
           "updatedAt": "2026-12-12"
@@ -61,7 +61,7 @@
         {
           "id": "M0-04",
           "title": "创建 Maven Wrapper、根聚合器与 Framework 反应堆",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "build",
           "updatedAt": "2026-12-12"
@@ -69,7 +69,7 @@
         {
           "id": "M0-05",
           "title": "实现 Dependencies BOM 与 Parent 继承关系",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "build",
           "updatedAt": "2026-12-12"
@@ -77,7 +77,7 @@
         {
           "id": "M0-06",
           "title": "创建最小 sample-web 并验证启动",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "framework",
           "updatedAt": "2026-12-12"
@@ -85,7 +85,7 @@
         {
           "id": "M0-07",
           "title": "接入真实 Java 8 CI 构建",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "quality",
           "updatedAt": "2026-12-12"
@@ -93,7 +93,7 @@
         {
           "id": "M0-08",
           "title": "执行 Phase 0 完整验收并记录证据",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "quality",
           "updatedAt": "2026-12-12"

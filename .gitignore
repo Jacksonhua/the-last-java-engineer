@@ -13,6 +13,7 @@ Thumbs.db
 
 # Local environment and logs
 *.log
+.superpowers/
 progress/server.out.log
 progress/server.err.log
 

@@ -16,17 +16,31 @@ if ($LASTEXITCODE -ne 0) {
     throw "Maven effective-POM generation failed"
 }
 
-$rawBomText = Get-Content -Raw (Join-Path $root "framework/java-legacy-dependencies/pom.xml")
+$dependenciesPomText = Get-Content -Raw (Join-Path $root "framework/java-legacy-dependencies/pom.xml")
+$parentPomText = Get-Content -Raw (Join-Path $root "framework/java-legacy-common/common-exception/pom.xml")
 $requiredBomValues = @(
     "<artifactId>spring-boot-dependencies</artifactId>",
     '<version>${spring-boot.version}</version>',
     "<spring-boot.version>2.7.18</spring-boot.version>",
-    "<scope>import</scope>"
+    "<scope>import</scope>",
+    "<artifactId>common-exception</artifactId>",
+    '<version>${java-legacy.version}</version>'
 )
 
 foreach ($requiredValue in $requiredBomValues) {
-    if (-not $rawBomText.Contains($requiredValue)) {
+    if (-not $dependenciesPomText.Contains($requiredValue)) {
         throw "Dependencies POM is missing: $requiredValue"
+    }
+}
+
+$requiredParentValues = @(
+    "<artifactId>common-exception</artifactId>",
+    "<version>0.1.0-SNAPSHOT</version>"
+)
+
+foreach ($requiredValue in $requiredParentValues) {
+    if (-not $parentPomText.Contains($requiredValue)) {
+        throw "Parent POM is missing: $requiredValue"
     }
 }
 

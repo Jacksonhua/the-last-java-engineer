@@ -39,6 +39,13 @@ initial version: 0.1.0-SNAPSHOT
 | `@SkipApiResponse` | 只跳过正常返回值的自动包装，不关闭错误转换 |
 | `Response Mode` | 控制响应集成行为，值为 `STANDARD`、`FIXED_200`、`OFF` |
 
+```text
+package: io.github.jacksonhua.lastjava.common.exception
+ErrorCode: int getCode(); String getMessage()
+ApiException: ErrorCode getErrorCode(); int getHttpStatus()
+ErrorCodeResolver: ErrorCode resolve(Throwable throwable); null means no mapping
+```
+
 精确泛型、包位置和方法签名在 M1 第一条垂直切片中通过实现与测试确定。确定后，示例和签名必须与本文件及代码保持一致。
 
 ## HTTP 响应

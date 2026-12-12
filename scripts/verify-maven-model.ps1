@@ -17,13 +17,17 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $dependenciesPomText = Get-Content -Raw (Join-Path $root "framework/java-legacy-dependencies/pom.xml")
-$parentPomText = Get-Content -Raw (Join-Path $root "framework/java-legacy-common/common-exception/pom.xml")
+$commonExceptionPomPath = Join-Path $root "framework/java-legacy-common/common-exception/pom.xml"
+$commonWebPomPath = Join-Path $root "framework/java-legacy-common/common-web/pom.xml"
+$commonExceptionPomText = Get-Content -Raw $commonExceptionPomPath
+$commonWebPomText = Get-Content -Raw $commonWebPomPath
 $requiredBomValues = @(
     "<artifactId>spring-boot-dependencies</artifactId>",
     '<version>${spring-boot.version}</version>',
     "<spring-boot.version>2.7.18</spring-boot.version>",
     "<scope>import</scope>",
     "<artifactId>common-exception</artifactId>",
+    "<artifactId>common-web</artifactId>",
     '<version>${java-legacy.version}</version>'
 )
 
@@ -33,14 +37,25 @@ foreach ($requiredValue in $requiredBomValues) {
     }
 }
 
-$requiredParentValues = @(
+$requiredCommonExceptionValues = @(
     "<artifactId>common-exception</artifactId>",
     "<version>0.1.0-SNAPSHOT</version>"
 )
 
-foreach ($requiredValue in $requiredParentValues) {
-    if (-not $parentPomText.Contains($requiredValue)) {
-        throw "Parent POM is missing: $requiredValue"
+foreach ($requiredValue in $requiredCommonExceptionValues) {
+    if (-not $commonExceptionPomText.Contains($requiredValue)) {
+        throw "common-exception POM is missing: $requiredValue"
+    }
+}
+
+$requiredCommonWebValues = @(
+    "<artifactId>common-web</artifactId>",
+    "<version>0.1.0-SNAPSHOT</version>"
+)
+
+foreach ($requiredValue in $requiredCommonWebValues) {
+    if (-not $commonWebPomText.Contains($requiredValue)) {
+        throw "common-web POM is missing: $requiredValue"
     }
 }
 

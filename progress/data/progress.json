@@ -118,10 +118,10 @@
         {
           "id": "M1-02",
           "title": "实现 common-web 的 ApiResponse 与 SkipApiResponse",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "framework",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-13"
         },
         {
           "id": "M1-03",

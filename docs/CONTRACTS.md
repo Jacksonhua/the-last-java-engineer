@@ -46,6 +46,21 @@ ApiException: ErrorCode getErrorCode(); int getHttpStatus()
 ErrorCodeResolver: ErrorCode resolve(Throwable throwable); null means no mapping
 ```
 
+```text
+package: io.github.jacksonhua.lastjava.common.web
+ApiResponse<T>:
+    boolean isSuccess(); int getCode(); String getMessage(); T getData(); String getTraceId()
+    static <T> ApiResponse<T> success(T data, String traceId)
+    static <T> ApiResponse<T> success(int code, String message, T data, String traceId)
+    static <T> ApiResponse<T> failure(int code, String message, String traceId)
+@SkipApiResponse:
+    @Retention(RUNTIME); @Target({TYPE, METHOD})
+```
+
+`ApiResponse.success(data, traceId)` 默认使用 `code=0`、`message=请求成功`，并将 `success` 设为 `true`。自定义 `success` 工厂同样返回成功结果；`failure` 工厂返回 `success=false` 且 `data=null`。`message` 和 `traceId` 不允许为 `null`，成功结果的 `data` 可以为 `null`。
+
+`@SkipApiResponse` 可标记类型或方法，且必须在运行时可见。
+
 精确泛型、包位置和方法签名在 M1 第一条垂直切片中通过实现与测试确定。确定后，示例和签名必须与本文件及代码保持一致。
 
 ## HTTP 响应

@@ -126,10 +126,10 @@
         {
           "id": "M1-03",
           "title": "实现 STANDARD 模式统一响应与排除规则",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "starter",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-13"
         },
         {
           "id": "M1-04",

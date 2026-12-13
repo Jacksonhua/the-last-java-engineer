@@ -19,8 +19,13 @@ if ($LASTEXITCODE -ne 0) {
 $dependenciesPomText = Get-Content -Raw (Join-Path $root "framework/java-legacy-dependencies/pom.xml")
 $commonExceptionPomPath = Join-Path $root "framework/java-legacy-common/common-exception/pom.xml"
 $commonWebPomPath = Join-Path $root "framework/java-legacy-common/common-web/pom.xml"
+$starterWebPomPath = Join-Path $root "framework/java-legacy-starters/starter-web/pom.xml"
+$autoConfigurationImportsPath = Join-Path $root `
+    "framework/java-legacy-starters/starter-web/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports"
 $commonExceptionPomText = Get-Content -Raw $commonExceptionPomPath
 $commonWebPomText = Get-Content -Raw $commonWebPomPath
+$starterWebPomText = Get-Content -Raw $starterWebPomPath
+$autoConfigurationImports = Get-Content -Raw $autoConfigurationImportsPath
 $requiredBomValues = @(
     "<artifactId>spring-boot-dependencies</artifactId>",
     '<version>${spring-boot.version}</version>',
@@ -28,6 +33,7 @@ $requiredBomValues = @(
     "<scope>import</scope>",
     "<artifactId>common-exception</artifactId>",
     "<artifactId>common-web</artifactId>",
+    "<artifactId>starter-web</artifactId>",
     '<version>${java-legacy.version}</version>'
 )
 
@@ -57,6 +63,23 @@ foreach ($requiredValue in $requiredCommonWebValues) {
     if (-not $commonWebPomText.Contains($requiredValue)) {
         throw "common-web POM is missing: $requiredValue"
     }
+}
+
+$requiredStarterWebValues = @(
+    "<artifactId>starter-web</artifactId>",
+    "<version>0.1.0-SNAPSHOT</version>"
+)
+
+foreach ($requiredValue in $requiredStarterWebValues) {
+    if (-not $starterWebPomText.Contains($requiredValue)) {
+        throw "starter-web POM is missing: $requiredValue"
+    }
+}
+
+if (-not $autoConfigurationImports.Contains(
+    "io.github.jacksonhua.lastjava.starter.web.LegacyWebAutoConfiguration"
+)) {
+    throw "AutoConfiguration.imports is missing LegacyWebAutoConfiguration"
 }
 
 $pomText = Get-Content -Raw $effectivePom

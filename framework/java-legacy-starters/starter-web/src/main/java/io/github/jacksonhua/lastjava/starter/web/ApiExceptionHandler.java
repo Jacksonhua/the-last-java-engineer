@@ -12,6 +12,7 @@ import org.springframework.validation.BindException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -24,7 +25,7 @@ public class ApiExceptionHandler {
     private final LegacyWebProperties properties;
     private final ObjectProvider<ErrorCodeResolver> resolvers;
 
-    ApiExceptionHandler(
+    public ApiExceptionHandler(
         LegacyWebProperties properties,
         ObjectProvider<ErrorCodeResolver> resolvers
     ) {
@@ -40,7 +41,8 @@ public class ApiExceptionHandler {
         return buildResponse(
             exception.getErrorCode(),
             exception.getHttpStatus(),
-            request
+            request,
+            true
         );
     }
 
@@ -54,15 +56,17 @@ public class ApiExceptionHandler {
         ErrorCode errorCode = resolved == null
             ? new SimpleErrorCode(status, properties.getError().findMessage(status))
             : resolved;
-        return buildResponse(errorCode, status, request);
+        return buildResponse(errorCode, status, request, resolved != null);
     }
 
     private ResponseEntity<ApiResponse<Void>> buildResponse(
         ErrorCode errorCode,
         int status,
-        HttpServletRequest request
+        HttpServletRequest request,
+        boolean fixed200Eligible
     ) {
-        int responseStatus = properties.getResponse().getMode() == ResponseMode.FIXED_200
+        int responseStatus = fixed200Eligible
+            && properties.getResponse().getMode() == ResponseMode.FIXED_200
             ? 200
             : status;
         ApiResponse<Void> body = ApiResponse.failure(
@@ -99,6 +103,7 @@ public class ApiExceptionHandler {
         if (exception instanceof BindException
             || exception instanceof HttpMessageNotReadableException
             || exception instanceof MissingServletRequestParameterException
+            || exception instanceof ServletRequestBindingException
             || exception instanceof MethodArgumentTypeMismatchException) {
             return 400;
         }

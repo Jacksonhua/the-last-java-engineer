@@ -6,9 +6,14 @@ import io.github.jacksonhua.lastjava.common.web.ApiResponse;
 import io.github.jacksonhua.lastjava.common.web.SkipApiResponse;
 import java.util.Collections;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -76,6 +81,22 @@ public class TestController {
 
     @GetMapping("/required")
     public Map<String, String> required(@RequestParam String value) {
+        return Collections.singletonMap("value", value);
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @GetMapping("/bad-request")
+    public Map<String, String> badRequest() {
+        return Collections.singletonMap("value", "bad-request");
+    }
+
+    @PostMapping("/create")
+    public Map<String, String> create(@RequestBody Map<String, String> body) {
+        return body;
+    }
+
+    @GetMapping("/header")
+    public Map<String, String> header(@RequestHeader("X-Required") String value) {
         return Collections.singletonMap("value", value);
     }
 }

@@ -15,18 +15,19 @@ import org.springframework.http.converter.json.AbstractJackson2HttpMessageConver
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.http.server.ServletServerHttpRequest;
+import org.springframework.http.server.ServletServerHttpResponse;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 @ControllerAdvice
-final class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
+public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
 
     private final LegacyWebProperties properties;
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
 
-    ApiResponseBodyAdvice(LegacyWebProperties properties) {
+    public ApiResponseBodyAdvice(LegacyWebProperties properties) {
         this.properties = properties;
     }
 
@@ -67,7 +68,7 @@ final class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         ServerHttpRequest request,
         ServerHttpResponse response
     ) {
-        if (body instanceof ApiResponse || isExcluded(request)) {
+        if (body instanceof ApiResponse || isNonSuccess(response) || isExcluded(request)) {
             return body;
         }
 
@@ -86,13 +87,36 @@ final class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         );
     }
 
+    private boolean isNonSuccess(ServerHttpResponse response) {
+        if (response instanceof ServletServerHttpResponse) {
+            int status = ((ServletServerHttpResponse) response).getServletResponse().getStatus();
+            return status >= 400;
+        }
+        return false;
+    }
+
     private boolean isExcluded(ServerHttpRequest request) {
-        String path = request.getURI().getPath();
+        String path = lookupPath(request);
         for (String pattern : properties.getResponse().getExcludePaths()) {
             if (pathMatcher.match(pattern, path)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private String lookupPath(ServerHttpRequest request) {
+        if (request instanceof ServletServerHttpRequest) {
+            HttpServletRequest servletRequest =
+                ((ServletServerHttpRequest) request).getServletRequest();
+            String requestUri = servletRequest.getRequestURI();
+            String contextPath = servletRequest.getContextPath();
+            if (contextPath != null && !contextPath.isEmpty()
+                && requestUri.startsWith(contextPath)) {
+                return requestUri.substring(contextPath.length());
+            }
+            return requestUri;
+        }
+        return request.getURI().getPath();
     }
 }

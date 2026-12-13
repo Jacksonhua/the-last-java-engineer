@@ -92,10 +92,10 @@ ApiResponse<T>:
 | 模式 | 行为 |
 | --- | --- |
 | `STANDARD` | 包装可接管的成功响应，转换 API 异常，并保留真实 HTTP 状态 |
-| `FIXED_200` | 对可接管的 Controller 返回值和 API 异常返回 HTTP 200，响应体保留业务结果 |
+| `FIXED_200` | 对 `ApiException` 和使用方 `ErrorCodeResolver` 映射的异常返回 HTTP 200，响应体保留业务结果；框架兜底异常保留真实 HTTP 状态 |
 | `OFF` | 自动配置不介入现有 Controller 和异常处理 |
 
-`FIXED_200` 不覆盖未处理异常、认证失败、容器级 404 和协议错误。`OFF` 只关闭 Starter 的响应集成，不删除使用方显式引用的公共类型。
+`FIXED_200` 不覆盖认证失败、容器级 404 和协议错误；框架兜底异常（如 404/405/415）保留真实 HTTP 状态。`OFF` 只关闭 Starter 的响应集成，不删除使用方显式引用的公共类型。
 
 ## 放行边界
 
@@ -107,7 +107,9 @@ ApiResponse<T>:
 - 标记了 `@SkipApiResponse` 的成功返回值。
 - 显式配置的排除路径。
 
-`@SkipApiResponse` 不跳过异常转换。方法级配置覆盖类级配置。排除路径按 Ant 风格匹配请求路径。
+非 2xx 的响应（包括 `@ResponseStatus` 标注的 4xx/5xx Controller 返回值）不做成功包装。
+
+`@SkipApiResponse` 不跳过异常转换。方法级配置覆盖类级配置。排除路径按 Ant 风格匹配相对 context path 的请求路径。
 
 ## 错误转换
 
@@ -118,6 +120,7 @@ ApiResponse<T>:
 3. 没有使用方映射时使用最小框架兜底。
 
 兜底错误码默认使用整数 HTTP 状态，消息使用可配置的通用描述。应用提供的错误词汇优先于框架兜底。
+缺少 `@RequestHeader`、`@CookieValue` 等必需绑定值时按 400 处理。
 
 ## TraceId
 

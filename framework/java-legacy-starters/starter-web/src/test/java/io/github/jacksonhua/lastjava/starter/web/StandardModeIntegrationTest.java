@@ -93,4 +93,55 @@ class StandardModeIntegrationTest {
             .andExpect(jsonPath("$.code").value(400))
             .andExpect(jsonPath("$.message").value("\u8BF7\u6C42\u53C2\u6570\u9519\u8BEF"));
     }
+
+    @Test
+    void passesThroughNonSuccessJsonWithoutWrapping() throws Exception {
+        mockMvc.perform(get("/test/bad-request"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.value").value("bad-request"))
+            .andExpect(jsonPath("$.success").doesNotExist());
+    }
+
+    @Test
+    void convertsMissingHeaderTo400() throws Exception {
+        mockMvc.perform(get("/test/header"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(400))
+            .andExpect(jsonPath("$.message").value("\u8BF7\u6C42\u53C2\u6570\u9519\u8BEF"));
+    }
+
+    @Test
+    void errorBodyAndHeaderShareTraceId() throws Exception {
+        MvcResult result = mockMvc.perform(get("/test/error"))
+            .andExpect(status().isNotFound())
+            .andReturn();
+
+        String headerTraceId = result.getResponse().getHeader("X-Request-Id");
+        String bodyTraceId = JsonPath.read(
+            result.getResponse().getContentAsString(),
+            "$.traceId"
+        );
+        assertThat(headerTraceId).isNotBlank().isEqualTo(bodyTraceId);
+    }
+
+    @Test
+    void reusesAndRestoresPreExistingMdcTraceId() throws Exception {
+        MDC.put("traceId", "existing-trace");
+        try {
+            MvcResult result = mockMvc.perform(get("/test/ok"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+            assertThat(result.getResponse().getHeader("X-Request-Id"))
+                .isEqualTo("existing-trace");
+            assertThat(JsonPath.<String>read(
+                result.getResponse().getContentAsString(),
+                "$.traceId"
+            )).isEqualTo("existing-trace");
+            assertThat(MDC.get("traceId")).isEqualTo("existing-trace");
+        } finally {
+            MDC.remove("traceId");
+        }
+    }
 }

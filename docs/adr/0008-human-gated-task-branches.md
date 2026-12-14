@@ -1,5 +1,7 @@
 # Use one task per feature branch with human approval gates
 
+> 中文版本：[0008-human-gated-task-branches.zh-CN.md](0008-human-gated-task-branches.zh-CN.md)
+
 The project delivers each milestone as a sequence of independently reviewable tasks. Each task uses its own feature branch and pull request created from the latest `origin/main`; all task branches are pushed, and merged remote branches are retained by default.
 
 Implementation may be delegated to subagents, but the main agent performs technical review and the human provides the final approval. Work stops after every task. The next task cannot begin, and the feature branch cannot merge into `main`, until the human explicitly approves it. Milestone-level long-lived feature branches are not the normal delivery unit.

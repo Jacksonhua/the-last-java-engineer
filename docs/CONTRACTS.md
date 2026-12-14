@@ -92,10 +92,10 @@ ApiResponse<T>:
 | 模式 | 行为 |
 | --- | --- |
 | `STANDARD` | 包装可接管的成功响应，转换 API 异常，并保留真实 HTTP 状态 |
-| `FIXED_200` | 对可接管的 Controller 返回值和 API 异常返回 HTTP 200，响应体保留业务结果 |
+| `FIXED_200` | 对 `ApiException` 和使用方 `ErrorCodeResolver` 映射的异常返回 HTTP 200，响应体保留业务结果；框架兜底异常保留真实 HTTP 状态 |
 | `OFF` | 自动配置不介入现有 Controller 和异常处理 |
 
-`FIXED_200` 不覆盖未处理异常、认证失败、容器级 404 和协议错误。`OFF` 只关闭 Starter 的响应集成，不删除使用方显式引用的公共类型。
+`FIXED_200` 不覆盖认证失败、容器级 404 和协议错误；框架兜底异常（如 404/405/406/415/503）保留真实 HTTP 状态。`OFF` 只关闭 Starter 的响应集成，不删除使用方显式引用的公共类型。
 
 ## 放行边界
 
@@ -103,11 +103,15 @@ ApiResponse<T>:
 
 - 已经是 `ApiResponse` 的返回值。
 - `ResponseEntity`。
-- 二进制、文件和流式内容。
+- `Resource`、`StreamingResponseBody`、`InputStream`、`OutputStream` 和数组等二进制、文件与流式内容。
 - 标记了 `@SkipApiResponse` 的成功返回值。
 - 显式配置的排除路径。
 
-`@SkipApiResponse` 不跳过异常转换。方法级配置覆盖类级配置。
+只有 200-299 状态允许成功包装。1xx、3xx、4xx、5xx 的 JSON 响应（包括 `@ResponseStatus` 标注的 Controller 返回值）原样放行。
+
+2xx 的既有 `ApiResponse` 不重复包装，只通过公共工厂规范化为当前请求的 TraceId，并保留 `success`、`code`、`message`、`data`。即使方法标记了 `@SkipApiResponse` 或命中排除路径，也必须先完成该 TraceId 规范化。
+
+`@SkipApiResponse` 不跳过异常转换。方法级配置覆盖类级配置。排除路径按 Ant 风格匹配 handler 相对路径，优先使用 Spring MVC 的 `HandlerMapping.PATH_WITHIN_HANDLER_MAPPING_ATTRIBUTE`；URI 回退同时去除 context path 和非默认 DispatcherServlet servlet path，默认 `/` 映射不移除 servlet path。
 
 ## 错误转换
 
@@ -118,19 +122,41 @@ ApiResponse<T>:
 3. 没有使用方映射时使用最小框架兜底。
 
 兜底错误码默认使用整数 HTTP 状态，消息使用可配置的通用描述。应用提供的错误词汇优先于框架兜底。
+缺少 `@RequestHeader`、`@CookieValue` 等必需绑定值时按 400 处理。
+`HttpMediaTypeNotAcceptableException` 按 406 处理，`AsyncRequestTimeoutException` 按 503 处理，
+异常类上的 `@ResponseStatus` 决定其状态；`MissingPathVariableException` 和未知异常按 500 处理。
 
 ## TraceId
 
 - 优先复用可信的日志或可观察性上下文。
 - 没有可信上下文时由服务端生成。
 - 客户端请求头默认不受信任。
-- 可选的请求头复用必须验证值。
+- 可选的请求头复用默认关闭，开启后仍必须验证值：仅接受以字母或数字开头、长度不超过 128 的 `A-Za-z0-9._:-` 字符串。
 - TraceId 在响应体、响应元数据和 MDC 中保持一致。
-- 请求结束后必须清理 MDC，避免线程池串扰。
+- 2xx 既有 `ApiResponse` 的 TraceId 必须在 skip/exclude 放行前规范化为当前请求值，使响应体、响应头和 MDC 一致。
+- 请求结束后必须清理 MDC；若请求前已存在 TraceId，则恢复原值，避免线程池串扰。
 
 ## 配置键
 
-公开配置键必须随 `starter-web` 自动配置测试一起落定。落定前不得在 README、示例或接入文档中虚构配置键；落定后必须在本文件记录名称、默认值、允许值和关闭行为。
+| 配置键 | 默认值 | 说明 |
+| --- | --- | --- |
+| `java-legacy.web.response.mode` | `STANDARD` | 可选 `STANDARD`、`FIXED_200`、`OFF` |
+| `java-legacy.web.response.success-code` | `0` | 成功响应业务码 |
+| `java-legacy.web.response.success-message` | `请求成功` | 成功响应消息 |
+| `java-legacy.web.response.exclude-paths` | 空 | 不参与成功包装的 Ant 路径列表 |
+| `java-legacy.web.trace.header-name` | `X-Request-Id` | TraceId 请求头与响应头名称 |
+| `java-legacy.web.trace.trust-incoming-header` | `false` | 是否复用通过校验的客户端 TraceId |
+| `java-legacy.web.error.messages.<status>` | 内置 400/401/403/404/405/415/500 文案 | 按状态码配置兜底错误消息 |
+
+未配置状态码的兜底消息为 `请求失败`。`OFF` 下 Starter 不注册响应 Advice、异常处理 Advice 和 TraceId Filter。
+
+## 错误解析顺序
+
+1. `ApiException` 使用自身 `ErrorCode` 与状态。
+2. 依次询问容器内全部 `ErrorCodeResolver`，第一个返回非空结果的映射生效。
+3. 没有映射时，使用 HTTP 状态码作为业务码，并使用 `java-legacy.web.error.messages` 中的兜底消息。
+
+原始异常消息不会写入响应体。
 
 ## 变更规则
 

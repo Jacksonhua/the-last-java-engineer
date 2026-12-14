@@ -15,6 +15,7 @@
         <module>java-legacy-dependencies</module>
         <module>java-legacy-parent</module>
         <module>java-legacy-common</module>
+        <module>java-legacy-starters</module>
         <module>java-legacy-samples</module>
     </modules>
 </project>

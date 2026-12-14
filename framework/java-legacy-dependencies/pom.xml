@@ -35,6 +35,11 @@
                 <artifactId>common-web</artifactId>
                 <version>${java-legacy.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.github.jacksonhua</groupId>
+                <artifactId>starter-web</artifactId>
+                <version>${java-legacy.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>

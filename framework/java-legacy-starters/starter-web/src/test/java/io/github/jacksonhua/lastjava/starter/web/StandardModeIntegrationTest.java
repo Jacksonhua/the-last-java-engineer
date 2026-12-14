@@ -13,6 +13,7 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -60,11 +61,46 @@ class StandardModeIntegrationTest {
     }
 
     @Test
-    void passesThroughExistingApiResponse() throws Exception {
-        mockMvc.perform(get("/test/response"))
+    void normalizesExistingApiResponseTraceIdAcrossBodyHeaderAndMdc() throws Exception {
+        MDC.put("traceId", "current-request-trace");
+        try {
+            MvcResult result = mockMvc.perform(get("/test/response"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.code").value(7))
+                .andExpect(jsonPath("$.message").value("explicit success"))
+                .andExpect(jsonPath("$.data.value").value("response"))
+                .andReturn();
+
+            String bodyTraceId = JsonPath.read(
+                result.getResponse().getContentAsString(),
+                "$.traceId"
+            );
+            assertThat(result.getResponse().getHeader("X-Request-Id"))
+                .isEqualTo("current-request-trace");
+            assertThat(bodyTraceId).isEqualTo("current-request-trace");
+            assertThat(MDC.get("traceId")).isEqualTo("current-request-trace");
+        } finally {
+            MDC.remove("traceId");
+        }
+    }
+
+    @Test
+    void normalizesExistingFailureApiResponseTraceId() throws Exception {
+        MvcResult result = mockMvc.perform(get("/test/response-failure"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.traceId").value("explicit-trace"))
-            .andExpect(jsonPath("$.data.value").value("response"));
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(40901))
+            .andExpect(jsonPath("$.message").value("explicit failure"))
+            .andReturn();
+
+        String bodyTraceId = JsonPath.read(
+            result.getResponse().getContentAsString(),
+            "$.traceId"
+        );
+        assertThat(bodyTraceId)
+            .isNotEqualTo("stale-trace")
+            .isEqualTo(result.getResponse().getHeader("X-Request-Id"));
     }
 
     @Test
@@ -103,12 +139,65 @@ class StandardModeIntegrationTest {
     }
 
     @Test
+    void passesThrough3xxJsonWithoutWrapping() throws Exception {
+        mockMvc.perform(get("/test/redirect"))
+            .andExpect(status().is(HttpStatus.SEE_OTHER.value()))
+            .andExpect(jsonPath("$.value").value("redirect"))
+            .andExpect(jsonPath("$.success").doesNotExist());
+    }
+
+    @Test
     void convertsMissingHeaderTo400() throws Exception {
         mockMvc.perform(get("/test/header"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.success").value(false))
             .andExpect(jsonPath("$.code").value(400))
             .andExpect(jsonPath("$.message").value("\u8BF7\u6C42\u53C2\u6570\u9519\u8BEF"));
+    }
+
+    @Test
+    void preservesNotAcceptableStatus() throws Exception {
+        mockMvc.perform(get("/test/not-acceptable"))
+            .andExpect(status().isNotAcceptable())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(406));
+    }
+
+    @Test
+    void preservesAsyncTimeoutStatus() throws Exception {
+        mockMvc.perform(get("/test/async-timeout"))
+            .andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(503));
+    }
+
+    @Test
+    void usesResponseStatusAnnotationForFallbackStatus() throws Exception {
+        mockMvc.perform(get("/test/response-status"))
+            .andExpect(status().is(HttpStatus.I_AM_A_TEAPOT.value()))
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(418));
+    }
+
+    @Test
+    void mapsMissingPathVariableTo500() throws Exception {
+        mockMvc.perform(get("/test/missing-path-variable"))
+            .andExpect(status().isInternalServerError())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(500));
+    }
+
+    @Test
+    void convertsUnmappedExceptionToGeneric500() throws Exception {
+        MvcResult result = mockMvc.perform(get("/test/mapped"))
+            .andExpect(status().isInternalServerError())
+            .andExpect(jsonPath("$.success").value(false))
+            .andExpect(jsonPath("$.code").value(500))
+            .andExpect(jsonPath("$.message").value("\u7CFB\u7EDF\u5F02\u5E38"))
+            .andReturn();
+
+        assertThat(result.getResponse().getContentAsString())
+            .doesNotContain("internal detail must not leak");
     }
 
     @Test

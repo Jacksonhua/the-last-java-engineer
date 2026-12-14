@@ -6,7 +6,10 @@ import io.github.jacksonhua.lastjava.common.web.ApiResponse;
 import io.github.jacksonhua.lastjava.common.web.SkipApiResponse;
 import java.util.Collections;
 import java.util.Map;
+import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 
 @RestController
 @RequestMapping("/test")
@@ -55,7 +59,17 @@ public class TestController {
 
     @GetMapping("/response")
     public ApiResponse<Map<String, String>> response() {
-        return ApiResponse.success(Collections.singletonMap("value", "response"), "explicit-trace");
+        return ApiResponse.success(
+            7,
+            "explicit success",
+            Collections.singletonMap("value", "response"),
+            "explicit-trace"
+        );
+    }
+
+    @GetMapping("/response-failure")
+    public ApiResponse<Map<String, String>> responseFailure() {
+        return ApiResponse.failure(40901, "explicit failure", "stale-trace");
     }
 
     @GetMapping("/error")
@@ -90,6 +104,38 @@ public class TestController {
         return Collections.singletonMap("value", "bad-request");
     }
 
+    @ResponseStatus(HttpStatus.SEE_OTHER)
+    @GetMapping("/redirect")
+    public Map<String, String> redirect() {
+        return Collections.singletonMap("value", "redirect");
+    }
+
+    @GetMapping("/not-acceptable")
+    public Map<String, String> notAcceptable()
+        throws HttpMediaTypeNotAcceptableException {
+        throw new HttpMediaTypeNotAcceptableException("not acceptable");
+    }
+
+    @GetMapping("/async-timeout")
+    public Map<String, String> asyncTimeout() {
+        throw new AsyncRequestTimeoutException();
+    }
+
+    @GetMapping("/response-status")
+    public Map<String, String> responseStatus() {
+        throw new TeapotException();
+    }
+
+    @GetMapping("/missing-path-variable")
+    public Map<String, String> missingPathVariable()
+        throws NoSuchMethodException, MissingPathVariableException {
+        MethodParameter parameter = new MethodParameter(
+            getClass().getDeclaredMethod("missingPathVariable"),
+            -1
+        );
+        throw new MissingPathVariableException("id", parameter);
+    }
+
     @PostMapping("/create")
     public Map<String, String> create(@RequestBody Map<String, String> body) {
         return body;
@@ -98,5 +144,9 @@ public class TestController {
     @GetMapping("/header")
     public Map<String, String> header(@RequestHeader("X-Required") String value) {
         return Collections.singletonMap("value", value);
+    }
+
+    @ResponseStatus(HttpStatus.I_AM_A_TEAPOT)
+    static class TeapotException extends RuntimeException {
     }
 }

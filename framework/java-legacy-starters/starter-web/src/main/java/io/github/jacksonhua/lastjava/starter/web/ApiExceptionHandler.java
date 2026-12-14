@@ -6,16 +6,21 @@ import io.github.jacksonhua.lastjava.common.exception.ErrorCodeResolver;
 import io.github.jacksonhua.lastjava.common.web.ApiResponse;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingPathVariableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
@@ -91,6 +96,15 @@ public class ApiExceptionHandler {
         if (exception instanceof ResponseStatusException) {
             return ((ResponseStatusException) exception).getStatus().value();
         }
+        if (exception instanceof MissingPathVariableException) {
+            return 500;
+        }
+        if (exception instanceof AsyncRequestTimeoutException) {
+            return 503;
+        }
+        if (exception instanceof HttpMediaTypeNotAcceptableException) {
+            return 406;
+        }
         if (exception instanceof NoHandlerFoundException) {
             return 404;
         }
@@ -99,6 +113,13 @@ public class ApiExceptionHandler {
         }
         if (exception instanceof HttpMediaTypeNotSupportedException) {
             return 415;
+        }
+        ResponseStatus responseStatus = AnnotatedElementUtils.findMergedAnnotation(
+            exception.getClass(),
+            ResponseStatus.class
+        );
+        if (responseStatus != null) {
+            return responseStatus.code().value();
         }
         if (exception instanceof BindException
             || exception instanceof HttpMessageNotReadableException

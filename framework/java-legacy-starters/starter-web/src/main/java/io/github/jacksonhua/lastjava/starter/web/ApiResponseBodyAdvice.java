@@ -42,7 +42,6 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
 
         Class<?> type = returnType.getParameterType();
         if (Void.TYPE.equals(type)
-            || ApiResponse.class.isAssignableFrom(type)
             || ResponseEntity.class.isAssignableFrom(type)
             || Resource.class.isAssignableFrom(type)
             || StreamingResponseBody.class.isAssignableFrom(type)
@@ -68,15 +67,13 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         ServerHttpRequest request,
         ServerHttpResponse response
     ) {
-        if (body instanceof ApiResponse || isNonSuccess(response) || isExcluded(request)) {
+        if (isExcluded(request) || isNonSuccess(response)) {
             return body;
         }
 
-        String traceId = TraceContext.newTraceId();
-        if (request instanceof ServletServerHttpRequest) {
-            HttpServletRequest servletRequest =
-                ((ServletServerHttpRequest) request).getServletRequest();
-            traceId = TraceContext.current(servletRequest);
+        String traceId = resolveTraceId(request);
+        if (body instanceof ApiResponse) {
+            return normalize((ApiResponse<?>) body, traceId);
         }
 
         return ApiResponse.success(
@@ -87,10 +84,39 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         );
     }
 
+    private ApiResponse<?> normalize(ApiResponse<?> response, String traceId) {
+        if (traceId.equals(response.getTraceId())) {
+            return response;
+        }
+        if (response.isSuccess()) {
+            return ApiResponse.success(
+                response.getCode(),
+                response.getMessage(),
+                response.getData(),
+                traceId
+            );
+        }
+        return ApiResponse.failure(
+            response.getCode(),
+            response.getMessage(),
+            traceId
+        );
+    }
+
+    private String resolveTraceId(ServerHttpRequest request) {
+        String traceId = TraceContext.newTraceId();
+        if (request instanceof ServletServerHttpRequest) {
+            HttpServletRequest servletRequest =
+                ((ServletServerHttpRequest) request).getServletRequest();
+            traceId = TraceContext.current(servletRequest);
+        }
+        return traceId;
+    }
+
     private boolean isNonSuccess(ServerHttpResponse response) {
         if (response instanceof ServletServerHttpResponse) {
             int status = ((ServletServerHttpResponse) response).getServletResponse().getStatus();
-            return status >= 400;
+            return status < 200 || status >= 300;
         }
         return false;
     }
@@ -109,14 +135,20 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         if (request instanceof ServletServerHttpRequest) {
             HttpServletRequest servletRequest =
                 ((ServletServerHttpRequest) request).getServletRequest();
-            String requestUri = servletRequest.getRequestURI();
-            String contextPath = servletRequest.getContextPath();
-            if (contextPath != null && !contextPath.isEmpty()
-                && requestUri.startsWith(contextPath)) {
-                return requestUri.substring(contextPath.length());
-            }
-            return requestUri;
+            String path = removePrefix(
+                servletRequest.getRequestURI(),
+                servletRequest.getContextPath()
+            );
+            return removePrefix(path, servletRequest.getServletPath());
         }
         return request.getURI().getPath();
+    }
+
+    private String removePrefix(String path, String prefix) {
+        if (prefix == null || prefix.isEmpty() || !path.startsWith(prefix)) {
+            return path;
+        }
+        String remaining = path.substring(prefix.length());
+        return remaining.isEmpty() ? "/" : remaining;
     }
 }

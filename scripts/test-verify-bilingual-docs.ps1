@@ -5,6 +5,34 @@ if (-not (Test-Path -LiteralPath $verifierPath)) {
     throw "Missing bilingual documentation verifier: $verifierPath"
 }
 
+function Assert-CaseSensitivePathComparison {
+    if (@("context.md") -ccontains "CONTEXT.md") {
+        throw "Expected ordinal path comparison to reject a case variant"
+    }
+    if (-not (@("CONTEXT.md") -ccontains "CONTEXT.md")) {
+        throw "Expected ordinal path comparison to match the exact path"
+    }
+}
+
+function Assert-VerifierUsesCaseSensitivePathChecks {
+    $verifierSource = Get-Content -Raw -LiteralPath $verifierPath
+    $caseInsensitivePathChecks = [regex]::Matches(
+        $verifierSource,
+        '\$changedFiles\s+-contains\s+\$pair\.(?:source|chinese)'
+    )
+    if ($caseInsensitivePathChecks.Count -ne 0) {
+        throw "Expected bilingual path checks to avoid case-insensitive -contains"
+    }
+
+    $ordinalPathChecks = [regex]::Matches(
+        $verifierSource,
+        '\$changedFiles\s+-ccontains\s+\$pair\.(?:source|chinese)'
+    )
+    if ($ordinalPathChecks.Count -ne 2) {
+        throw "Expected both bilingual path checks to use -ccontains"
+    }
+}
+
 $tempBase = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())
 $tempRoot = Join-Path $tempBase ("verify-bilingual-docs-" + [Guid]::NewGuid().ToString("N"))
 $previousBaseSha = $env:BILINGUAL_BASE_SHA
@@ -154,6 +182,10 @@ function Assert-OneSidedCommitFails {
 }
 
 try {
+    Assert-CaseSensitivePathComparison
+    Assert-VerifierUsesCaseSensitivePathChecks
+    Write-Output "PASS: Bilingual path comparisons are case-sensitive"
+
     $repository = New-TestRepository -Name "english-only"
     Set-TestContent -Repository $repository.Path -RelativePath "docs/source.md" -Content "English changed`n"
     $englishCommit = Commit-TestChanges -Repository $repository.Path -Paths @("docs/source.md") -Message "english only"

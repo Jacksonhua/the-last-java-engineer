@@ -57,8 +57,8 @@ if ($baseSha -and $baseSha -notmatch '^0+$') {
         }
 
         foreach ($pair in $pairs) {
-            $sourceChanged = $changedFiles -contains $pair.source
-            $chineseChanged = $changedFiles -contains $pair.chinese
+            $sourceChanged = $changedFiles -ccontains $pair.source
+            $chineseChanged = $changedFiles -ccontains $pair.chinese
             if ($sourceChanged -ne $chineseChanged) {
                 throw "Bilingual pair changed on one side only in commit $commit (source: $($pair.source), Chinese: $($pair.chinese))"
             }

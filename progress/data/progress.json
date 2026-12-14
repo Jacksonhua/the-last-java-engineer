@@ -3,10 +3,10 @@
   "project": {
     "name": "The Last Java Engineer",
     "subtitle": "传统 Java 后端工程实践与技术档案",
-    "status": "foundation-ready",
-    "statusLabel": "工程底座完成",
-    "summary": "Phase 0 工程底座已完成，构建、验证、本地安装和外部 BOM 消费均已通过；下一步是第一条垂直切片。",
-    "updatedAt": "2026-12-12",
+    "status": "phase1-complete",
+    "statusLabel": "第一条垂直切片完成",
+    "summary": "common-exception、common-web、starter-web、sample-web 和外部消费已在 Java 8 上完成并验证。",
+    "updatedAt": "2026-12-14",
     "baseline": [
       {
         "label": "Java",
@@ -134,34 +134,34 @@
         {
           "id": "M1-04",
           "title": "实现 ErrorCodeResolver、异常转换与安全兜底",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "starter",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-14"
         },
         {
           "id": "M1-05",
           "title": "实现可信 TraceId、MDC 与清理策略",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "starter",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-14"
         },
         {
           "id": "M1-06",
           "title": "以 BOM 加 Starter 方式集成 sample-web",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "integration",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-14"
         },
         {
           "id": "M1-07",
           "title": "覆盖 STANDARD、FIXED_200、OFF 与原始响应测试矩阵",
-          "status": "todo",
+          "status": "done",
           "priority": "P0",
           "type": "quality",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2026-12-14"
         }
       ]
     },

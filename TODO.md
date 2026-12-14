@@ -1,17 +1,8 @@
 # TODO - 下一步
 
-> 只保留尚未完成的工作。完成或取消的任务立即删除；权威状态和历史由 `progress/data/progress.json` 与 Git 保存。
+> Phase 1 已完成。进入 Phase 2 前恢复人工批准门禁。
 
-## M1 垂直切片
+## 等待人工决定
 
-- [ ] `test/phase1-response-contract`：覆盖 STANDARD、FIXED_200、OFF、排除规则和外部消费。
-
-## 待并入对应 Task
-
-- [ ] 在 README 补充手动启动 `sample-web` 和调用 `/api/health` 的步骤。
-- [ ] 在外部 consumer 验证中明确断言 Spring Boot `2.7.18`。
-- [ ] 为 `spring-boot-maven-plugin` 的 repackage execution 增加明确 ID。
-
-## 环境清理
-
-- [ ] 决定是否停止当前进度面板服务器：`http://127.0.0.1:4173/progress/`，PID `20520`。
+- [ ] 批准 Phase 1 结果并确认 Phase 2 的 Starter 扩展范围。
+- [ ] 确认后台进度面板继续运行还是停止。

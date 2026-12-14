@@ -17,12 +17,23 @@ class HealthControllerTest {
     private TestRestTemplate restTemplate;
 
     @Test
-    void healthEndpointReturnsUp() {
+    void healthEndpointUsesStandardEnvelopeAndSharedTraceId() {
         ResponseEntity<Map> response = restTemplate.getForEntity("/api/health", Map.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().get("status")).isEqualTo("UP");
-        assertThat(response.getBody().get("service")).isEqualTo("java-legacy-sample-web");
+
+        assertThat(response.getBody().get("success")).isEqualTo(true);
+        assertThat(response.getBody().get("code")).isEqualTo(0);
+        assertThat(response.getBody().get("message")).isEqualTo("请求成功");
+
+        Object data = response.getBody().get("data");
+        assertThat(data).isInstanceOf(Map.class);
+        assertThat(((Map<?, ?>) data).get("status")).isEqualTo("UP");
+        assertThat(((Map<?, ?>) data).get("service")).isEqualTo("java-legacy-sample-web");
+
+        String headerTraceId = response.getHeaders().getFirst("X-Request-Id");
+        assertThat(headerTraceId).isNotBlank();
+        assertThat(response.getBody().get("traceId")).isEqualTo(headerTraceId);
     }
 }

@@ -29,6 +29,17 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-1.8'
 
 Phase 0 只在本地验证构建和安装，不发布 Maven Central。
 
+## Sample Web
+
+```powershell
+.\mvnw.cmd -pl framework/java-legacy-samples/sample-web -am install -DskipTests
+.\mvnw.cmd -f framework/java-legacy-samples/sample-web/pom.xml spring-boot:run
+```
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/api/health
+```
+
 ## 四个子项目
 
 - **Java Legacy Framework**：可复用组件、Starter 和项目脚手架。

@@ -26,6 +26,8 @@ initial version: 0.1.0-SNAPSHOT
 
 框架制品的版本通过 `java-legacy-dependencies` 管理。业务项目导入 Dependencies BOM，不要求继承项目 Parent。
 
+`sample-web` 和外部 consumer fixture 均只声明 `io.github.jacksonhua:starter-web`，通过 `java-legacy-dependencies` BOM 获得版本、Common 模块和 Spring Boot 2.7.18 依赖。
+
 ## Java API
 
 当前第一阶段公开以下语义：

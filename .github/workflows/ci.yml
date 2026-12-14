@@ -7,15 +7,20 @@ on:
 jobs:
   java8-build:
     runs-on: ubuntu-latest
+    env:
+      BILINGUAL_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "8"
           cache: maven
+      - name: Verify bilingual documentation
+        run: pwsh -File ./scripts/verify-bilingual-docs.ps1
       - name: Verify Maven model
         run: pwsh -File ./scripts/verify-maven-model.ps1
       - name: Verify

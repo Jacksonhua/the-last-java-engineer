@@ -62,7 +62,10 @@ Invoke-RestMethod http://127.0.0.1:8080/api/health
 - [AI Coding 工作流](docs/AI-WORKFLOW.md)
 - [贡献指南](CONTRIBUTING.md)
 - [领域词汇表](CONTEXT.md)
+- [中文领域词汇表](CONTEXT.zh-CN.md)
 - [架构决策记录](docs/adr/)
+- [中文架构决策副本](docs/adr/README.md)
+- [双语文档配对清单](docs/bilingual-docs.json)
 
 `PRODUCTION-LAB.md` 和 `KNOWLEDGE-PLAN.md` 将在对应阶段开始前创建，当前不建立空壳文档。
 

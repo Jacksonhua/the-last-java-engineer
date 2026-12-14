@@ -1,0 +1,40 @@
+{
+  "pairs": [
+    {
+      "source": "CONTEXT.md",
+      "chinese": "CONTEXT.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0001-dependencies-as-public-bom.md",
+      "chinese": "docs/adr/0001-dependencies-as-public-bom.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0002-local-verification-before-central.md",
+      "chinese": "docs/adr/0002-local-verification-before-central.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0003-vertical-slices-before-breadth.md",
+      "chinese": "docs/adr/0003-vertical-slices-before-breadth.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0004-http-semantics-with-optional-envelope.md",
+      "chinese": "docs/adr/0004-http-semantics-with-optional-envelope.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0005-error-vocabulary-is-user-owned.md",
+      "chinese": "docs/adr/0005-error-vocabulary-is-user-owned.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0006-trusted-trace-context.md",
+      "chinese": "docs/adr/0006-trusted-trace-context.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0007-apache-license-2.md",
+      "chinese": "docs/adr/0007-apache-license-2.zh-CN.md"
+    },
+    {
+      "source": "docs/adr/0008-human-gated-task-branches.md",
+      "chinese": "docs/adr/0008-human-gated-task-branches.zh-CN.md"
+    }
+  ]
+}

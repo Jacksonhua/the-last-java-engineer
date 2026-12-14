@@ -1,5 +1,7 @@
 # The Last Java Engineer
 
+> 中文版本：[CONTEXT.zh-CN.md](CONTEXT.zh-CN.md)
+
 An umbrella project for preserving traditional Java backend engineering through a reusable framework, reproducible production cases, a structured knowledge archive, and engineering guidance.
 
 ## Language

@@ -61,6 +61,25 @@ class StandardModeIntegrationTest {
     }
 
     @Test
+    void normalizesSkippedExistingApiResponseTraceId() throws Exception {
+        MvcResult result = mockMvc.perform(get("/test/skip-response"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.success").value(true))
+            .andExpect(jsonPath("$.code").value(8))
+            .andExpect(jsonPath("$.message").value("skipped response"))
+            .andExpect(jsonPath("$.data.value").value("skip-response"))
+            .andReturn();
+
+        String bodyTraceId = JsonPath.read(
+            result.getResponse().getContentAsString(),
+            "$.traceId"
+        );
+        assertThat(bodyTraceId)
+            .isNotEqualTo("stale-skip-trace")
+            .isEqualTo(result.getResponse().getHeader("X-Request-Id"));
+    }
+
+    @Test
     void normalizesExistingApiResponseTraceIdAcrossBodyHeaderAndMdc() throws Exception {
         MDC.put("traceId", "current-request-trace");
         try {
@@ -101,6 +120,15 @@ class StandardModeIntegrationTest {
         assertThat(bodyTraceId)
             .isNotEqualTo("stale-trace")
             .isEqualTo(result.getResponse().getHeader("X-Request-Id"));
+    }
+
+    @Test
+    void passesThroughObjectDeclaredArray() throws Exception {
+        mockMvc.perform(get("/test/object-array"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0]").value("first"))
+            .andExpect(jsonPath("$[1]").value("second"));
     }
 
     @Test

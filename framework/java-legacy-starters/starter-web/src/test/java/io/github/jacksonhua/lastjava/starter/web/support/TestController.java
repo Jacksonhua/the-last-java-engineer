@@ -57,6 +57,17 @@ public class TestController {
         return Collections.singletonMap("value", "raw");
     }
 
+    @SkipApiResponse
+    @GetMapping("/skip-response")
+    public ApiResponse<Map<String, String>> skipResponse() {
+        return ApiResponse.success(
+            8,
+            "skipped response",
+            Collections.singletonMap("value", "skip-response"),
+            "stale-skip-trace"
+        );
+    }
+
     @GetMapping("/response")
     public ApiResponse<Map<String, String>> response() {
         return ApiResponse.success(
@@ -70,6 +81,11 @@ public class TestController {
     @GetMapping("/response-failure")
     public ApiResponse<Map<String, String>> responseFailure() {
         return ApiResponse.failure(40901, "explicit failure", "stale-trace");
+    }
+
+    @GetMapping("/object-array")
+    public Object objectArray() {
+        return new String[] {"first", "second"};
     }
 
     @GetMapping("/error")
@@ -86,6 +102,16 @@ public class TestController {
     @GetMapping("/excluded")
     public Map<String, String> excluded() {
         return Collections.singletonMap("value", "excluded");
+    }
+
+    @GetMapping("/excluded/response")
+    public ApiResponse<Map<String, String>> excludedResponse() {
+        return ApiResponse.success(
+            9,
+            "excluded response",
+            Collections.singletonMap("value", "excluded-response"),
+            "stale-excluded-trace"
+        );
     }
 
     @GetMapping("/mapped")

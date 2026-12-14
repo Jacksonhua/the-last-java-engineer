@@ -18,6 +18,7 @@ import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.http.server.ServletServerHttpResponse;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
@@ -51,11 +52,7 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
             return false;
         }
 
-        return !returnType.hasMethodAnnotation(SkipApiResponse.class)
-            && !AnnotatedElementUtils.hasAnnotation(
-                returnType.getContainingClass(),
-                SkipApiResponse.class
-            );
+        return true;
     }
 
     @Override
@@ -67,7 +64,7 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         ServerHttpRequest request,
         ServerHttpResponse response
     ) {
-        if (isExcluded(request) || isNonSuccess(response)) {
+        if (isNonSuccess(response)) {
             return body;
         }
 
@@ -76,12 +73,28 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
             return normalize((ApiResponse<?>) body, traceId);
         }
 
+        if (isSkipped(returnType) || isExcluded(request) || isRuntimeArray(body)) {
+            return body;
+        }
+
         return ApiResponse.success(
             properties.getResponse().getSuccessCode(),
             properties.getResponse().getSuccessMessage(),
             body,
             traceId
         );
+    }
+
+    private boolean isSkipped(MethodParameter returnType) {
+        return returnType.hasMethodAnnotation(SkipApiResponse.class)
+            || AnnotatedElementUtils.hasAnnotation(
+                returnType.getContainingClass(),
+                SkipApiResponse.class
+            );
+    }
+
+    private boolean isRuntimeArray(Object body) {
+        return body != null && body.getClass().isArray();
     }
 
     private ApiResponse<?> normalize(ApiResponse<?> response, String traceId) {
@@ -135,11 +148,19 @@ public class ApiResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         if (request instanceof ServletServerHttpRequest) {
             HttpServletRequest servletRequest =
                 ((ServletServerHttpRequest) request).getServletRequest();
+            Object handlerPath = servletRequest.getAttribute(
+                HandlerMapping.PATH_WITHIN_HANDLER_MAPPING_ATTRIBUTE
+            );
+            if (handlerPath instanceof String) {
+                return (String) handlerPath;
+            }
+
             String path = removePrefix(
                 servletRequest.getRequestURI(),
                 servletRequest.getContextPath()
             );
-            return removePrefix(path, servletRequest.getServletPath());
+            String servletPath = servletRequest.getServletPath();
+            return "/".equals(servletPath) ? path : removePrefix(path, servletPath);
         }
         return request.getURI().getPath();
     }

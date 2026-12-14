@@ -109,9 +109,9 @@ ApiResponse<T>:
 
 只有 200-299 状态允许成功包装。1xx、3xx、4xx、5xx 的 JSON 响应（包括 `@ResponseStatus` 标注的 Controller 返回值）原样放行。
 
-2xx 的既有 `ApiResponse` 不重复包装，只通过公共工厂规范化为当前请求的 TraceId，并保留 `success`、`code`、`message`、`data`。
+2xx 的既有 `ApiResponse` 不重复包装，只通过公共工厂规范化为当前请求的 TraceId，并保留 `success`、`code`、`message`、`data`。即使方法标记了 `@SkipApiResponse` 或命中排除路径，也必须先完成该 TraceId 规范化。
 
-`@SkipApiResponse` 不跳过异常转换。方法级配置覆盖类级配置。排除路径按 Ant 风格匹配同时去除 context path 和 DispatcherServlet servlet path 后的 handler 相对路径。
+`@SkipApiResponse` 不跳过异常转换。方法级配置覆盖类级配置。排除路径按 Ant 风格匹配 handler 相对路径，优先使用 Spring MVC 的 `HandlerMapping.PATH_WITHIN_HANDLER_MAPPING_ATTRIBUTE`；URI 回退同时去除 context path 和非默认 DispatcherServlet servlet path，默认 `/` 映射不移除 servlet path。
 
 ## 错误转换
 
@@ -133,7 +133,7 @@ ApiResponse<T>:
 - 客户端请求头默认不受信任。
 - 可选的请求头复用默认关闭，开启后仍必须验证值：仅接受以字母或数字开头、长度不超过 128 的 `A-Za-z0-9._:-` 字符串。
 - TraceId 在响应体、响应元数据和 MDC 中保持一致。
-- 既有 `ApiResponse` 的 TraceId 必须规范化为当前请求值，使响应体、响应头和 MDC 一致。
+- 2xx 既有 `ApiResponse` 的 TraceId 必须在 skip/exclude 放行前规范化为当前请求值，使响应体、响应头和 MDC 一致。
 - 请求结束后必须清理 MDC；若请求前已存在 TraceId，则恢复原值，避免线程池串扰。
 
 ## 配置键

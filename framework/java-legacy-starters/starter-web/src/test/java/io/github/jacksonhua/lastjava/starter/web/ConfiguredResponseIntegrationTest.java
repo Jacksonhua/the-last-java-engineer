@@ -74,6 +74,25 @@ class ConfiguredResponseIntegrationTest {
     }
 
     @Test
+    void normalizesExcludedExistingApiResponseTraceId() throws Exception {
+        MvcResult result = mockMvc.perform(get("/test/excluded/response"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.success").value(true))
+            .andExpect(jsonPath("$.code").value(9))
+            .andExpect(jsonPath("$.message").value("excluded response"))
+            .andExpect(jsonPath("$.data.value").value("excluded-response"))
+            .andReturn();
+
+        String bodyTraceId = JsonPath.read(
+            result.getResponse().getContentAsString(),
+            "$.traceId"
+        );
+        assertThat(bodyTraceId)
+            .isNotEqualTo("stale-excluded-trace")
+            .isEqualTo(result.getResponse().getHeader("X-Request-Id"));
+    }
+
+    @Test
     void appliesConfiguredFallbackMessage() throws Exception {
         mockMvc.perform(get("/test/required"))
             .andExpect(status().isBadRequest())

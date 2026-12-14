@@ -40,9 +40,20 @@ if ($baseSha -and $baseSha -notmatch '^0+$') {
     }
 
     foreach ($commit in $commits) {
-        $changedFiles = @(& git diff-tree -r --no-commit-id --name-only -m $commit --)
+        $parentInfo = @(& git rev-list --parents -n 1 $commit)
         if ($LASTEXITCODE -ne 0) {
-            throw "Could not inspect bilingual changes in commit $commit"
+            throw "Could not determine parents for commit $commit"
+        }
+
+        $commitAndParents = @($parentInfo[0].Trim() -split '\s+')
+        if ($commitAndParents.Count -lt 2) {
+            throw "Commit $commit has no first parent"
+        }
+        $firstParent = $commitAndParents[1]
+
+        $changedFiles = @(& git diff-tree -r --no-commit-id --name-only $firstParent $commit --)
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not inspect bilingual changes in commit $commit against its first parent $firstParent"
         }
 
         foreach ($pair in $pairs) {

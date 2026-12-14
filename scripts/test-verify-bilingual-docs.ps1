@@ -24,6 +24,21 @@ function Invoke-Git {
     return $output
 }
 
+function Invoke-GitAllowFailure {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Repository,
+        [Parameter(Mandatory)]
+        [string[]]$GitArguments
+    )
+
+    $output = @(& git -C $Repository @GitArguments 2>&1)
+    return [pscustomobject]@{
+        ExitCode = $LASTEXITCODE
+        Output = ($output | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
+    }
+}
+
 function Set-TestContent {
     param(
         [Parameter(Mandatory)]
@@ -174,6 +189,81 @@ try {
         throw "Expected bilingual verification success output`n$($result.Output)"
     }
     Write-Output "PASS: Both files changed in one commit accepted"
+
+    $repository = New-TestRepository -Name "merge-resolution"
+    Invoke-Git -Repository $repository.Path -GitArguments @("switch", "-c", "first-parent") | Out-Null
+    Set-TestContent -Repository $repository.Path -RelativePath "docs/source.md" -Content "English first parent`n"
+    Set-TestContent -Repository $repository.Path -RelativePath "docs/source.zh-CN.md" -Content "Chinese first parent`n"
+    $firstParentCommit = Commit-TestChanges -Repository $repository.Path -Paths @(
+        "docs/source.md",
+        "docs/source.zh-CN.md"
+    ) -Message "first parent changes"
+
+    Invoke-Git -Repository $repository.Path -GitArguments @("switch", "-c", "second-parent", $repository.BaseSha) | Out-Null
+    Set-TestContent -Repository $repository.Path -RelativePath "docs/source.md" -Content "English second parent`n"
+    Set-TestContent -Repository $repository.Path -RelativePath "docs/source.zh-CN.md" -Content "Chinese second parent`n"
+    $secondParentCommit = Commit-TestChanges -Repository $repository.Path -Paths @(
+        "docs/source.md",
+        "docs/source.zh-CN.md"
+    ) -Message "second parent changes"
+
+    Invoke-Git -Repository $repository.Path -GitArguments @("switch", "first-parent") | Out-Null
+    $mergeResult = Invoke-GitAllowFailure -Repository $repository.Path -GitArguments @(
+        "merge",
+        "--no-ff",
+        "second-parent",
+        "-m",
+        "merge divergent changes"
+    )
+    if ($mergeResult.ExitCode -eq 0) {
+        throw "Expected divergent bilingual branches to conflict`n$($mergeResult.Output)"
+    }
+
+    $unmergedPaths = @(Invoke-Git -Repository $repository.Path -GitArguments @(
+        "diff",
+        "--name-only",
+        "--diff-filter=U"
+    ))
+    if ($unmergedPaths.Count -ne 2 -or
+        -not $unmergedPaths.Contains("docs/source.md") -or
+        -not $unmergedPaths.Contains("docs/source.zh-CN.md")) {
+        throw "Expected both bilingual files to conflict`n$($mergeResult.Output)"
+    }
+
+    Invoke-Git -Repository $repository.Path -GitArguments @(
+        "checkout",
+        "--ours",
+        "--",
+        "docs/source.md"
+    ) | Out-Null
+    Invoke-Git -Repository $repository.Path -GitArguments @(
+        "checkout",
+        "--theirs",
+        "--",
+        "docs/source.zh-CN.md"
+    ) | Out-Null
+    $mergeCommit = Commit-TestChanges -Repository $repository.Path -Paths @(
+        "docs/source.md",
+        "docs/source.zh-CN.md"
+    ) -Message "resolve bilingual conflict from mixed parents"
+
+    $mergeParents = @(Invoke-Git -Repository $repository.Path -GitArguments @(
+        "rev-list",
+        "--parents",
+        "-n",
+        "1",
+        $mergeCommit
+    ))[0] -split '\s+'
+    if ($mergeParents.Count -ne 3 -or
+        $mergeParents[0] -ne $mergeCommit -or
+        $mergeParents[1] -ne $firstParentCommit -or
+        $mergeParents[2] -ne $secondParentCommit) {
+        throw "Expected merge commit $mergeCommit to have first parent $firstParentCommit and second parent $secondParentCommit"
+    }
+
+    $result = Invoke-BilingualVerifier -Repository $repository.Path -BaseSha $repository.BaseSha
+    Assert-OneSidedCommitFails -Result $result -CommitSha $mergeCommit
+    Write-Output "PASS: Mixed-parent merge resolution rejected"
     Write-Output "Bilingual documentation verifier tests passed"
 }
 finally {

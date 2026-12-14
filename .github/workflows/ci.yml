@@ -21,6 +21,8 @@ jobs:
           cache: maven
       - name: Verify bilingual documentation
         run: pwsh -File ./scripts/verify-bilingual-docs.ps1
+      - name: Test bilingual documentation verifier
+        run: pwsh -File ./scripts/test-verify-bilingual-docs.ps1
       - name: Verify Maven model
         run: pwsh -File ./scripts/verify-maven-model.ps1
       - name: Verify

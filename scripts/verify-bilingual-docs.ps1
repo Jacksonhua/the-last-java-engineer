@@ -34,16 +34,23 @@ if ($baseSha -and $baseSha -notmatch '^0+$') {
         throw "BILINGUAL_BASE_SHA is not available: $baseSha"
     }
 
-    $changedFiles = @(& git diff --name-only "$baseSha..HEAD")
+    $commits = @(& git rev-list --reverse "$baseSha..HEAD")
     if ($LASTEXITCODE -ne 0) {
-        throw "Could not compare bilingual changes against $baseSha"
+        throw "Could not enumerate commits against $baseSha"
     }
 
-    foreach ($pair in $pairs) {
-        $sourceChanged = $changedFiles -contains $pair.source
-        $chineseChanged = $changedFiles -contains $pair.chinese
-        if ($sourceChanged -ne $chineseChanged) {
-            throw "Bilingual pair changed on one side only: $($pair.source)"
+    foreach ($commit in $commits) {
+        $changedFiles = @(& git diff-tree -r --no-commit-id --name-only -m $commit --)
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not inspect bilingual changes in commit $commit"
+        }
+
+        foreach ($pair in $pairs) {
+            $sourceChanged = $changedFiles -contains $pair.source
+            $chineseChanged = $changedFiles -contains $pair.chinese
+            if ($sourceChanged -ne $chineseChanged) {
+                throw "Bilingual pair changed on one side only in commit $commit (source: $($pair.source), Chinese: $($pair.chinese))"
+            }
         }
     }
 }

@@ -2,7 +2,7 @@
 
 ## 开始之前
 
-1. 阅读 [项目定义](docs/PROJECT.md)、[架构](docs/ARCHITECTURE.md) 和 [AI 工作流](docs/AI-WORKFLOW.md)。
+1. 阅读 [AGENTS.md](AGENTS.md)、[项目定义](docs/PROJECT.md)、[架构](docs/ARCHITECTURE.md) 和 [AI 工作流](docs/AI-WORKFLOW.md)。
 2. 检查 [CONTEXT.md](CONTEXT.md) 中的规范术语。
 3. 在 [progress/data/progress.json](progress/data/progress.json) 中找到对应里程碑和任务。
 4. 检查相关 ADR，确认没有与既有决策冲突。
@@ -10,14 +10,14 @@
 ## 开发流程
 
 1. 从当前里程碑领取一个范围明确的任务。
-2. 从最新 `origin/main` 创建独立 Feature 分支，例如 `feat/phase0-sample-web`。
+2. 确认当前会话的专属 Git worktree。新会话使用自己的 worktree；已有会话复用该 worktree，但每个新 Task 都必须从最新 `origin/main` 新建分支，不复用旧 Task 分支。
 3. 先建立失败测试或明确的验证方式。
 4. 实现最小可工作切片。
 5. 运行真实 Java 8 构建。
 6. 更新文档与任务状态。
-7. 完成主 Agent 技术审查后推送 Feature 分支。
+7. 完成主 Agent 技术审查，提交当前 Task 的改动并推送对应 Feature 分支。
 8. 提交 Pull Request 并说明决策、测试和风险。
-9. 停止执行，等待人工批准，不开始下一个任务。
+9. 按审批门禁停止执行；默认等待人工批准，不开始下一个任务。
 
 远程仓库：
 
@@ -25,24 +25,38 @@
 origin = https://github.com/Jacksonhua/the-last-java-engineer.git
 ```
 
-分支命令：
+新会话首次创建专属 worktree 和第一个 Task 分支：
 
 ```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
-git switch -c feat/<task-slug>
-git push -u origin feat/<task-slug>
+git fetch origin --prune
+git worktree add <worktree-dir> -b <task-branch> origin/main
 ```
 
-一个 Task 对应一个 Feature 分支和一个 Pull Request。一个 Milestone 由多个 Task 分支组成，不使用 Milestone 级长效功能分支。
+同一会话开始下一个已批准 Task 时，复用当前 worktree，但从最新 `origin/main` 新建分支：
+
+```powershell
+git fetch origin --prune
+git switch -c <new-task-branch> origin/main
+```
+
+一个会话只使用一个专属 worktree；一个 Task 对应一个全新 Feature 分支和一个 Pull Request。每个 Task 完成后必须提交并推送该分支。一个 Milestone 由多个 Task 分支组成，不使用 Milestone 级长效功能分支。
+
+分支命名：
+
+| 范围 | 约定 |
+| --- | --- |
+| Production Lab | `feature/lab/<task-slug>` |
+| M1 Framework | `feature/m1/task<N>-<task-slug>` |
+| 工作流/工程规范 | `feature/workflow/<task-slug>` |
+| 其他领域 | `feature/<domain>/<task-slug>` |
 
 ## 人工审批门禁
 
 - 子 Agent 不批准自己的实现。
 - 主 Agent 先完成技术审查并汇报证据。
-- 人工最终批准前，不合并 `main`，也不开始下一个 Task。
-- 任务完成后必须停下来等待人工干预，不能连续自动执行任务。
+- 每个 Task 完成后必须提交并推送对应 Feature 分支；未提交或未推送不能视为完成。
+- 默认在人工最终批准前不合并 `main`，也不开始下一个 Task；`docs/AI-WORKFLOW.md` 中已启用的自动执行例外除外。
+- 任务完成并推送后默认必须停下来等待人工干预，不能连续自动执行任务；已记录的自动执行例外除外。
 - Feature 分支全部推送；合并后的远程分支默认保留。
 - 未经人工明确批准，不拆分、扩大、合并或重写已有任务范围。
 

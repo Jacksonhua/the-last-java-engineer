@@ -63,4 +63,4 @@ common-exception -> starter-web <- common-web
 
 后续里程碑按垂直切片推进。每个任务必须写清楚范围、依赖、验收标准和回滚影响；详情以 JSON 任务数据为准。
 
-`PRODUCTION-LAB.md` 在 M4 开始前创建，`KNOWLEDGE-PLAN.md` 在 M5 开始前创建。创建时必须包含案例模板、证据标准和安全边界，不能只建立目录。
+`production-lab/` 已作为独立内容模块建立，采用 `README.md` 维护案例索引、`cases/` 一案例一文件的结构。M4 需要在现有结构上补齐证据标准、安全边界和 10 个首批实验。`KNOWLEDGE-PLAN.md` 在 M5 开始前创建，不能只建立目录。

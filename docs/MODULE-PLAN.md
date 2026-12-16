@@ -69,6 +69,24 @@ public interface ErrorCodeResolver {
 - TraceId 复用可信上下文，否则由服务端生成。
 - 使用自动配置测试验证开启、关闭和覆盖行为。
 
+## Production Lab
+
+```text
+production-lab/
+|-- README.md
+`-- cases/
+    |-- 001-filter-autowired-null-in-external-tomcat.md
+    |-- 002-database-password-rotation-socket-exhaustion.md
+    `-- 003-response-encryption-content-length-truncation.md
+```
+
+- Production Lab 是一等内容模块，但不是 Framework 的 Maven 模块。
+- `README.md` 只维护案例索引、模块边界和写作约定。
+- 一个案例一个文件，统一存放在 `cases/` 目录。
+- 文件名使用 `NNN-kebab-case.md`，编号按案例加入顺序递增。
+- 每个案例必须自包含现象、最小复现、根因、修复和验证方式。
+- `docs/` 不保存案例正文，只提供模块导航和架构说明。
+
 ## 后续模块
 
 | 阶段 | 候选模块 | 进入条件 |

@@ -43,7 +43,7 @@ Invoke-RestMethod http://127.0.0.1:8080/api/health
 ## 四个子项目
 
 - **Java Legacy Framework**：可复用组件、Starter 和项目脚手架。
-- **Production Lab**：可复现、可定位、可验证的生产故障案例。
+- **Production Lab**：可复现、可定位、可验证的生产故障案例，首批案例见 [Production Lab 模块](production-lab/README.md)。
 - **Java Knowledge Archive**：以原理、源码和实验为证据的知识档案。
 - **Engineering Handbook**：工程规范、架构方法和 AI Coding 工作流。
 
@@ -51,6 +51,7 @@ Invoke-RestMethod http://127.0.0.1:8080/api/health
 
 - [文档导航](docs/README.md)
 - [项目定义](docs/PROJECT.md)
+- [Production Lab](production-lab/README.md)
 - [总体架构](docs/ARCHITECTURE.md)
 - [技术栈](docs/TECH-STACK.md)
 - [模块规划](docs/MODULE-PLAN.md)
@@ -64,7 +65,7 @@ Invoke-RestMethod http://127.0.0.1:8080/api/health
 - [领域词汇表](CONTEXT.md)
 - [架构决策记录](docs/adr/)
 
-`PRODUCTION-LAB.md` 和 `KNOWLEDGE-PLAN.md` 将在对应阶段开始前创建，当前不建立空壳文档。
+`KNOWLEDGE-PLAN.md` 将在对应阶段开始前创建，当前不建立空壳文档。
 
 ## 进度面板
 

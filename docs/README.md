@@ -8,9 +8,16 @@
 
 1. [项目说明](../README.md)
 2. [项目定义](PROJECT.md)
-3. [总体架构](ARCHITECTURE.md)
-4. [模块规划](MODULE-PLAN.md)
-5. [路线图](ROADMAP.md)
+3. [Production Lab](../production-lab/README.md)
+4. [总体架构](ARCHITECTURE.md)
+5. [模块规划](MODULE-PLAN.md)
+6. [路线图](ROADMAP.md)
+
+### 排查生产问题
+
+1. [Production Lab](../production-lab/README.md)
+2. [公开契约](CONTRACTS.md)
+3. [兼容性策略](COMPATIBILITY.md)
 
 ### 接入或升级框架
 
@@ -34,6 +41,7 @@
 | 文档 | 负责内容 | 不负责内容 |
 | --- | --- | --- |
 | [PROJECT.md](PROJECT.md) | 愿景、服务对象、范围、目标和非目标 | 模块实现细节、任务状态 |
+| [Production Lab](../production-lab/README.md) | 可复现的生产故障案例、根因、修复和验证方法 | 框架模块的内部实现细节、单个案例正文 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 系统边界、模块关系、运行链路和测试边界 | 具体任务进度 |
 | [TECH-STACK.md](TECH-STACK.md) | 固定技术基线、依赖原则和质量门禁 | 业务模块职责 |
 | [MODULE-PLAN.md](MODULE-PLAN.md) | 模块拆分、职责、准入条件和后续候选 | 当前任务状态 |

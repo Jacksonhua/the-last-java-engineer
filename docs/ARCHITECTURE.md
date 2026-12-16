@@ -2,7 +2,7 @@
 
 ## 仓库边界
 
-以下为目标仓库结构。`production-lab/`、`knowledge/` 和 `handbook/` 会在对应里程碑产生真实内容时创建，当前不应为了目录完整提前建立空壳。
+以下为目标仓库结构。`knowledge/` 和 `handbook/` 会在对应里程碑产生真实内容时创建，当前不应为了目录完整提前建立空壳。`production-lab/` 已产生真实案例，按一案例一文件的结构独立维护。
 
 ```text
 the-last-java-engineer/
@@ -32,13 +32,17 @@ the-last-java-engineer/
 |   |-- java-legacy-common/
 |   |-- java-legacy-starters/
 |   `-- java-legacy-samples/
-|-- production-lab/          # M4
+|-- production-lab/
+|   |-- README.md            # 案例索引与模块约定
+|   `-- cases/               # 一案例一文件
 |-- knowledge/               # M5
 |-- handbook/                # M6
 `-- progress/
 ```
 
 `framework` 承载可发布的 Java 制品。`production-lab`、`knowledge` 和 `handbook` 是独立内容域，不得作为 Framework 的 Maven 模块。
+
+Production Lab 的入口是 `production-lab/README.md`，单个案例使用 `cases/NNN-kebab-case.md`。`docs/` 只负责架构、模块规划和导航，不保存案例正文。
 
 ## 构建入口
 
